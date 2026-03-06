@@ -25,6 +25,7 @@ public:
     
 private:
     float x_;
+    float windowHeight_;
     const sf::Font& font_;
     SimulationEngine& engine_;
     
@@ -33,6 +34,7 @@ private:
     std::vector<std::unique_ptr<Widget>> widgets_;
     
     ToggleButton* startPauseButton_;
+    ToggleButton* toroidalButton_;
     Slider* speedSlider_;
     Slider* densitySlider_;
     Label* gridDimensionsLabel_;

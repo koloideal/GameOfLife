@@ -16,16 +16,20 @@ public:
     
     void setViewportSize(uint32_t width, uint32_t height);
     
+    void beginPan(const sf::Vector2i& pos);
+    void continuePan(const sf::Vector2i& pos);
+    void endPan();
+    
 private:
     sf::View gridView_;
     sf::VertexArray vertices_;
     sf::VertexArray gridLines_;
     
     float cellSize_;
-    float zoom_;
+    float zoomLevel_;
     
-    bool isPanning_;
-    sf::Vector2i lastMousePos_;
+    bool panning_;
+    sf::Vector2i panAnchor_;
     
     bool isDrawing_;
     
@@ -33,6 +37,5 @@ private:
     void updateGridLines(const Grid& grid);
     
     void handleZoom(float delta, const sf::Vector2i& position);
-    void handlePan(const sf::Vector2i& currentPos);
     void handleCellInteraction(const sf::Vector2i& position, Grid& grid, CellState state);
 };

@@ -1,13 +1,14 @@
 #include "GridRenderer.hpp"
 #include "config/AppConfig.hpp"
 #include "config/ThemeConfig.hpp"
+#include <algorithm>
 
 GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     : vertices_(sf::PrimitiveType::Triangles)
     , gridLines_(sf::PrimitiveType::Lines)
     , cellSize_(AppConfig::DEFAULT_CELL_SIZE)
-    , zoom_(1.0f)
-    , isPanning_(false)
+    , zoomLevel_(1.0f)
+    , panning_(false)
     , isDrawing_(false)
 {
     gridView_ = sf::View(sf::FloatRect({0.0f, 0.0f}, 
@@ -19,7 +20,7 @@ void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
 {
     updateVertices(grid);
     
-    if (cellSize_ * zoom_ > 4.0f)
+    if (cellSize_ * zoomLevel_ > 4.0f)
     {
         updateGridLines(grid);
     }
@@ -29,7 +30,7 @@ void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
     
     window.draw(vertices_);
     
-    if (cellSize_ * zoom_ > 4.0f)
+    if (cellSize_ * zoomLevel_ > 4.0f)
     {
         window.draw(gridLines_);
     }
@@ -48,8 +49,7 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
     {
         if (mousePressed->button == sf::Mouse::Button::Right)
         {
-            isPanning_ = true;
-            lastMousePos_ = mousePressed->position;
+            beginPan(mousePressed->position);
         }
         else if (isPaused && mousePressed->button == sf::Mouse::Button::Left)
         {
@@ -62,7 +62,7 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
     {
         if (mouseReleased->button == sf::Mouse::Button::Right)
         {
-            isPanning_ = false;
+            endPan();
         }
         else if (mouseReleased->button == sf::Mouse::Button::Left)
         {
@@ -72,11 +72,9 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
     
     if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
     {
-        if (isPanning_)
-        {
-            handlePan(mouseMoved->position);
-        }
-        else if (isDrawing_)
+        continuePan(mouseMoved->position);
+        
+        if (isDrawing_)
         {
             handleCellInteraction(mouseMoved->position, grid, CellState::Alive);
         }
@@ -88,6 +86,28 @@ void GridRenderer::setViewportSize(uint32_t width, uint32_t height)
     gridView_.setSize({static_cast<float>(width), static_cast<float>(height)});
 }
 
+void GridRenderer::beginPan(const sf::Vector2i& pos)
+{
+    panning_ = true;
+    panAnchor_ = pos;
+}
+
+void GridRenderer::continuePan(const sf::Vector2i& pos)
+{
+    if (!panning_)
+        return;
+    
+    sf::Vector2f delta(static_cast<float>(panAnchor_.x - pos.x),
+                       static_cast<float>(panAnchor_.y - pos.y));
+    gridView_.move(delta * (1.f / zoomLevel_));
+    panAnchor_ = pos;
+}
+
+void GridRenderer::endPan()
+{
+    panning_ = false;
+}
+
 void GridRenderer::updateVertices(const Grid& grid)
 {
     vertices_.clear();
@@ -95,16 +115,16 @@ void GridRenderer::updateVertices(const Grid& grid)
     uint32_t width = grid.getWidth();
     uint32_t height = grid.getHeight();
     
-    for (uint32_t y = 0; y < height; ++y)
+    for (uint32_t row = 0; row < height; ++row)
     {
-        for (uint32_t x = 0; x < width; ++x)
+        for (uint32_t col = 0; col < width; ++col)
         {
-            sf::Color color = (grid.getCell(x, y) == CellState::Alive) 
+            sf::Color color = (grid.getCell(col, row) == CellState::Alive) 
                 ? Theme::CellAlive 
                 : Theme::CellDead;
             
-            float px = static_cast<float>(x) * cellSize_;
-            float py = static_cast<float>(y) * cellSize_;
+            float px = static_cast<float>(col) * cellSize_;
+            float py = static_cast<float>(row) * cellSize_;
             
             vertices_.append({{px, py}, color});
             vertices_.append({{px + cellSize_, py}, color});
@@ -121,54 +141,45 @@ void GridRenderer::updateGridLines(const Grid& grid)
 {
     gridLines_.clear();
     
+    if (cellSize_ <= 4.0f)
+        return;
+    
     uint32_t width = grid.getWidth();
     uint32_t height = grid.getHeight();
     
-    for (uint32_t x = 0; x <= width; ++x)
+    for (uint32_t col = 0; col <= width; ++col)
     {
-        float px = static_cast<float>(x) * cellSize_;
+        float px = static_cast<float>(col) * cellSize_;
         gridLines_.append({{px, 0}, Theme::GridLine});
         gridLines_.append({{px, static_cast<float>(height) * cellSize_}, Theme::GridLine});
     }
     
-    for (uint32_t y = 0; y <= height; ++y)
+    for (uint32_t row = 0; row <= height; ++row)
     {
-        float py = static_cast<float>(y) * cellSize_;
+        float py = static_cast<float>(row) * cellSize_;
         gridLines_.append({{0, py}, Theme::GridLine});
         gridLines_.append({{static_cast<float>(width) * cellSize_, py}, Theme::GridLine});
     }
 }
 
-void GridRenderer::handleZoom(float delta, const sf::Vector2i& position)
+void GridRenderer::handleZoom(float delta, const sf::Vector2i& mousePos)
 {
-    float factor = (delta > 0) ? 1.1f : 0.9f;
-    zoom_ *= factor;
-    
-    if (zoom_ < AppConfig::MIN_ZOOM)
-        zoom_ = AppConfig::MIN_ZOOM;
-    if (zoom_ > AppConfig::MAX_ZOOM)
-        zoom_ = AppConfig::MAX_ZOOM;
-    
-    gridView_.zoom(1.0f / factor);
+    float factor = (delta > 0) ? 1.1f : (1.f / 1.1f);
+    zoomLevel_ = std::clamp(zoomLevel_ * factor, AppConfig::MIN_ZOOM, AppConfig::MAX_ZOOM);
+    cellSize_ = AppConfig::DEFAULT_CELL_SIZE * zoomLevel_;
+    gridView_.zoom(1.f / factor);
 }
 
-void GridRenderer::handlePan(const sf::Vector2i& currentPos)
+void GridRenderer::handleCellInteraction(const sf::Vector2i& pos, Grid& grid, CellState state)
 {
-    sf::Vector2i delta = lastMousePos_ - currentPos;
-    gridView_.move({static_cast<float>(delta.x), static_cast<float>(delta.y)});
-    lastMousePos_ = currentPos;
-}
-
-void GridRenderer::handleCellInteraction(const sf::Vector2i& position, Grid& grid, CellState state)
-{
-    sf::Vector2f worldPos = gridView_.getInverseTransform().transformPoint(sf::Vector2f(position));
+    sf::Vector2f world = gridView_.getInverseTransform().transformPoint(sf::Vector2f(pos));
     
-    int x = static_cast<int>(worldPos.x / cellSize_);
-    int y = static_cast<int>(worldPos.y / cellSize_);
+    int col = static_cast<int>(world.x / cellSize_);
+    int row = static_cast<int>(world.y / cellSize_);
     
-    if (x >= 0 && x < static_cast<int>(grid.getWidth()) && 
-        y >= 0 && y < static_cast<int>(grid.getHeight()))
+    if (col >= 0 && col < static_cast<int>(grid.getWidth()) && 
+        row >= 0 && row < static_cast<int>(grid.getHeight()))
     {
-        grid.setCell(static_cast<uint32_t>(x), static_cast<uint32_t>(y), state);
+        grid.setCell(static_cast<uint32_t>(col), static_cast<uint32_t>(row), state);
     }
 }

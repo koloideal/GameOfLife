@@ -52,6 +52,17 @@ void SimulationEngine::clear()
     }
 }
 
+void SimulationEngine::clearGrid()
+{
+    currentGrid_->clear();
+    generation_ = 0;
+    
+    if (onGenerationCallback_)
+    {
+        onGenerationCallback_(generation_, 0);
+    }
+}
+
 bool SimulationEngine::isRunning() const
 {
     return running_;

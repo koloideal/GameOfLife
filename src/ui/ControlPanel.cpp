@@ -7,6 +7,7 @@
 ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
                            SimulationEngine& engine)
     : x_(x)
+    , windowHeight_(windowHeight)
     , font_(font)
     , engine_(engine)
 {
@@ -51,20 +52,16 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         x_ + paddingX, y, buttonWidth, buttonHeight,
         "Reset", font_
     );
-    resetBtn->setOnClick([&]() {
-        engine_.reset();
+    resetBtn->setOnClick([&, this]() {
+        engine_.pause();
+        engine_.setSpeed(AppConfig::DEFAULT_SPEED);
+        engine_.setToroidal(false);
+        engine_.clearGrid();
+        startPauseButton_->setState(false);
+        speedSlider_->setValue(static_cast<float>(AppConfig::DEFAULT_SPEED));
+        toroidalButton_->setState(false);
     });
     widgets_.push_back(std::move(resetBtn));
-    y += buttonHeight + buttonGap;
-    
-    auto clearBtn = std::make_unique<Button>(
-        x_ + paddingX, y, buttonWidth, buttonHeight,
-        "Clear", font_
-    );
-    clearBtn->setOnClick([&]() {
-        engine_.clear();
-    });
-    widgets_.push_back(std::move(clearBtn));
     y += buttonHeight + buttonGap;
     
     auto randomBtn = std::make_unique<Button>(
@@ -72,13 +69,15 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         "Randomize", font_
     );
     randomBtn->setOnClick([&, this]() {
+        engine_.pause();
         engine_.getGrid().randomize(densitySlider_->getValue() / 100.0f);
+        startPauseButton_->setState(false);
     });
     widgets_.push_back(std::move(randomBtn));
     y += buttonHeight + sectionGap;
     
     auto speedSlider = std::make_unique<Slider>(
-        x_ + paddingX, y, buttonWidth, 24.0f,
+        x_ + paddingX, y, buttonWidth, 40.0f,
         1.0f, 60.0f, static_cast<float>(AppConfig::DEFAULT_SPEED),
         "Speed", font_
     );
@@ -87,16 +86,16 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     });
     speedSlider_ = speedSlider.get();
     widgets_.push_back(std::move(speedSlider));
-    y += 24.0f + buttonGap + 16.0f;
+    y += 40.0f + buttonGap + 10.0f;
     
     auto densSlider = std::make_unique<Slider>(
-        x_ + paddingX, y, buttonWidth, 24.0f,
+        x_ + paddingX, y, buttonWidth, 40.0f,
         1.0f, 100.0f, 15.0f,
         "Density", font_
     );
     densitySlider_ = densSlider.get();
     widgets_.push_back(std::move(densSlider));
-    y += 24.0f + buttonGap + 16.0f;
+    y += 40.0f + buttonGap + 10.0f;
     
     auto toroidalBtn = std::make_unique<ToggleButton>(
         x_ + paddingX, y, buttonWidth, buttonHeight,
@@ -106,6 +105,7 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         engine_.setToroidal(on);
     });
     toroidalBtn->setState(true);
+    toroidalButton_ = toroidalBtn.get();
     widgets_.push_back(std::move(toroidalBtn));
     y += buttonHeight + sectionGap;
     
@@ -153,6 +153,11 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
 void ControlPanel::draw(sf::RenderWindow& window)
 {
     window.draw(background_);
+    
+    sf::RectangleShape accentLine({1.f, windowHeight_});
+    accentLine.setPosition({x_, 0.f});
+    accentLine.setFillColor(Theme::AccentLine);
+    window.draw(accentLine);
     
     for (auto& widget : widgets_)
     {

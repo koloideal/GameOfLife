@@ -16,6 +16,7 @@ public:
     void step();
     void reset();
     void clear();
+    void clearGrid();
     
     bool isRunning() const;
     void setSpeed(int generationsPerSecond);

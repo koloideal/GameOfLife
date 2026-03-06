@@ -9,11 +9,15 @@ public:
                  const std::string& offLabel, const std::string& onLabel,
                  const sf::Font& font);
     
+    void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
     
     void setOnToggle(std::function<void(bool)> callback);
     void setState(bool on);
     bool getState() const;
+    
+protected:
+    sf::Color getCurrentColor() const;
     
 private:
     bool isOn_;

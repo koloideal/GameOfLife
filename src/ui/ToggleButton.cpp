@@ -1,4 +1,5 @@
 #include "ToggleButton.hpp"
+#include "config/ThemeConfig.hpp"
 #include <cmath>
 
 ToggleButton::ToggleButton(float x, float y, float width, float height,
@@ -9,6 +10,11 @@ ToggleButton::ToggleButton(float x, float y, float width, float height,
     , offLabel_(offLabel)
     , onLabel_(onLabel)
 {
+}
+
+void ToggleButton::draw(sf::RenderWindow& window)
+{
+    Button::draw(window);
 }
 
 void ToggleButton::handleEvent(const sf::Event& event)
@@ -62,9 +68,32 @@ bool ToggleButton::getState() const
     return isOn_;
 }
 
+sf::Color ToggleButton::getCurrentColor() const
+{
+    if (isOn_)
+    {
+        if (pressed_)
+            return Theme::ButtonActive;
+        else if (hovered_)
+            return Theme::ToggleOnHover;
+        else
+            return Theme::ToggleOn;
+    }
+    else
+    {
+        if (pressed_)
+            return Theme::ButtonActive;
+        else if (hovered_)
+            return Theme::ButtonHover;
+        else
+            return Theme::ButtonNormal;
+    }
+}
+
 void ToggleButton::updateLabel()
 {
     text_.setString(isOn_ ? onLabel_ : offLabel_);
+    text_.setStyle(sf::Text::Bold);
     sf::FloatRect textBounds = text_.getLocalBounds();
     float tx = std::floor(bounds_.position.x + (bounds_.size.x - textBounds.size.x) / 2.f - textBounds.position.x);
     float ty = std::floor(bounds_.position.y + (bounds_.size.y - textBounds.size.y) / 2.f - textBounds.position.y);

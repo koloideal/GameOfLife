@@ -2,6 +2,7 @@
 
 #include "Widget.hpp"
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/CircleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <functional>
@@ -23,24 +24,23 @@ public:
     void setOnChange(std::function<void(float)> callback);
     
 private:
+    float x_;
+    float y_;
+    float width_;
     const sf::Font& font_;
     sf::RectangleShape track_;
-    sf::RectangleShape handle_;
+    sf::CircleShape thumb_;
     sf::Text labelText_;
     sf::Text valueText_;
-    
-    sf::FloatRect trackBounds_;
-    sf::FloatRect handleBounds_;
     
     float minValue_;
     float maxValue_;
     float currentValue_;
     
-    bool isDragging_;
+    bool dragging_;
     
     std::function<void(float)> onChange_;
     
-    void updateHandlePosition();
+    void updateThumbPosition();
     void updateValueText();
-    void setValueFromPosition(float x);
 };
