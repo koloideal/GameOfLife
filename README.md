@@ -1,92 +1,158 @@
-# Conway's Game of Life
+# 🧬 GameOfLife
 
-A production-quality desktop implementation of Conway's Game of Life cellular automaton simulator built with C++20 and SFML 3.0.
+### ⚡ Симулятор клеточного автомата Джона Конвея
 
-## Features
+![C++](https://img.shields.io/badge/C++-20-00599C?style=flat&logo=cplusplus&logoColor=white)
+![SFML](https://img.shields.io/badge/SFML-3.0-8CC445?style=flat&logo=sfml&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-3.28+-064F8C?style=flat&logo=cmake&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D4?style=flat&logo=windows&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)
 
-- Interactive grid with pan and zoom controls
-- Adjustable simulation speed (1-60 generations/second)
-- Toroidal and bounded grid modes
-- Pattern save/load functionality (.cells format)
-- Real-time statistics (generation count, alive cells, FPS)
-- Custom UI controls built from scratch with SFML
-- Randomization with adjustable density
-- Keyboard shortcuts for quick access
+---
 
-## Build Instructions
+![GameOfLife Preview](assets/preview.png)
 
-### Prerequisites
+---
 
-- CMake 3.28 or higher
-- C++20 compatible compiler (MSVC or MinGW-w64)
-- Git (for fetching SFML)
+## 📖 О проекте
 
-### Building
+**GameOfLife** — интерактивный симулятор клеточного автомата «Игра Жизнь»,
+придуманного британским математиком Джоном Хортоном Конвеем в 1970 году.
+
+Поле состоит из клеток — живых или мёртвых. На каждом шаге все клетки
+обновляются одновременно по четырём простым правилам, порождая
+удивительные структуры: планеры, осцилляторы, пушки и целые экосистемы.
+
+---
+
+## 📐 Правила симуляции
+
+| Условие | Результат |
+|---|---|
+| Живая клетка с **2 или 3** живыми соседями | 🟢 Выживает |
+| Живая клетка с **менее чем 2** соседями | 💀 Умирает от одиночества |
+| Живая клетка с **более чем 3** соседями | 💀 Умирает от перенаселения |
+| Мёртвая клетка ровно с **3** живыми соседями | 🟢 Оживает |
+
+---
+
+## 🎮 Управление
+
+| Клавиша / Действие | Результат |
+|---|---|
+| `Space` | ▶️ Старт / ⏸️ Пауза |
+| `→` | 👣 Один шаг (только в режиме паузы) |
+| `R` | 🔄 Сброс — стоп, очистка поля, сброс настроек |
+| `I` | ℹ️ Открыть / закрыть справку |
+| `Escape` | ❌ Закрыть справку / выйти |
+| `ЛКМ` удержание | ✏️ Рисовать живые клетки |
+| `ПКМ` удержание | 🖐️ Перемещать поле (панорамирование) |
+| Колесо мыши | 🔍 Масштаб (приближение / отдаление) |
+| Кнопка `>` / `<` | 📐 Свернуть / развернуть панель управления |
+
+---
+
+## 🖥️ Интерфейс
+
+```
+┌─────────────────────────────────────────────────┬────────────────────┐
+│ Generation: 142   Alive: 3847   FPS: 60          │  ▶ Start / Pause   │
+│                                                  │  >> Step           │  
+│                                                  │  Reset             │
+│                                                  │  Randomize         │
+│             🧬 Поле симуляции                    ├────────────────────┤
+│          (зум колесом, перемещение ПКМ)          │  Speed     [====]  │
+│                                                  │  Density   [==]    │
+│                                                  ├────────────────────┤
+│                                                  │  Toroidal: ON      │
+│                                                  ├────────────────────┤
+│                                                  │  Grid: 150x100     │
+│                                                  │  Save Pattern      │
+│                                                  │  Load Pattern      │
+└─────────────────────────────────────────────────┴────────────────────┘
+```
+
+- 🧬 **Поле** — интерактивная сетка с зумом, паном и рисованием клеток
+- 📊 **HUD** — счётчик поколений, живых клеток и FPS поверх поля
+- 🎛️ **Панель управления** — сворачиваемый сайдбар с кнопками и слайдерами
+- 💾 **Save / Load** — сохранение и загрузка паттернов в формате `.cells`
+
+### 🎨 Цветовая схема
+
+| Цвет | Значение |
+|---|---|
+| 🟢 Зелёный `#64DC8C` | Живая клетка |
+| ⬛ Тёмно-серый `#191920` | Мёртвая клетка |
+| 🔵 Синий `#505090` | Активная кнопка / слайдер |
+| ⚫ Тёмный `#14141E` | Фон сайдбара |
+
+---
+
+## 🏗️ Архитектура
+
+```
+src/
+├── app/          # Application — главный цикл, события, оркестрация
+├── core/         # Grid, CellState — логика поля и клеток
+├── simulation/   # SimulationEngine — тик, скорость, тороидальный режим
+├── renderer/     # GridRenderer, HUDRenderer — отрисовка поля и HUD
+├── ui/           # Widget, Button, Slider, ControlPanel, InfoOverlay
+├── io/           # PatternSerializer — сохранение/загрузка .cells
+└── config/       # AppConfig, ThemeConfig — константы и цвета
+```
+
+---
+
+## 🔧 Сборка
+
+### 📦 Зависимости
+- 🛠️ [CMake](https://cmake.org/download/) ≥ 3.28
+- 💻 [Visual Studio 2022](https://visualstudio.microsoft.com/) с компонентом **Desktop development with C++**
+- 🌐 Git (для FetchContent — SFML 3.0 скачивается автоматически)
+
+### 🚀 Установка
 
 ```bash
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-cmake --build . --config Release
+git clone https://github.com/your-username/GameOfLife.git
+cd GameOfLife
+cmake -S . -B build
+cmake --build build --config Release
+.\build\Release\GameOfLife.exe
 ```
 
-The executable will be located in the build directory.
+> 💡 SFML 3.0 скачивается и компилируется автоматически при первой сборке.  
+> ⏱️ Первый запуск `cmake -S . -B build` займёт 2–5 минут.  
+> 🔤 Убедись, что файл `assets/fonts/Roboto-Regular.ttf` содержит кириллические символы.
 
-### Font Setup
+---
 
-Place `Roboto-Regular.ttf` in the `assets/fonts/` directory before running. You can download it from Google Fonts.
+## 💾 Формат паттернов
 
-## Controls
-
-### Mouse
-- Left Click: Set cell alive (when paused)
-- Right Click: Set cell dead (when paused)
-- Middle Mouse Drag: Pan camera
-- Scroll Wheel: Zoom in/out
-
-### Keyboard
-- Space: Start/Pause simulation
-- Right Arrow: Step one generation (when paused)
-- R: Reset to initial state
-- C: Clear grid
-- Escape: Exit application
-
-### UI Panel
-- Start/Pause: Toggle simulation
-- Step: Advance one generation
-- Reset: Return to initial random state
-- Clear: Empty the grid
-- Randomize: Fill grid with random pattern
-- Save Pattern: Export current grid to .cells file
-- Load Pattern: Import grid from .cells file
-- Speed Slider: Adjust generations per second
-- Density Slider: Set randomization density
-- Toroidal Toggle: Enable/disable edge wrapping
-
-## Project Structure
+Проект поддерживает формат **Plaintext `.cells`**:
 
 ```
-GameOfLife/
-├── CMakeLists.txt
-├── assets/fonts/
-├── src/
-│   ├── main.cpp
-│   ├── app/          (Application main loop)
-│   ├── core/         (Grid and cell logic)
-│   ├── simulation/   (Game of Life engine)
-│   ├── renderer/     (SFML rendering)
-│   ├── ui/           (Custom UI widgets)
-│   ├── io/           (Pattern serialization)
-│   └── config/       (Constants and themes)
+!Name: Glider
+.O.
+..O
+OOO
 ```
 
-## Architecture
+- `O` — живая клетка
+- `.` — мёртвая клетка  
+- Строки начинающиеся с `!` — комментарии (игнорируются)
 
-The project follows strict separation of concerns:
-- Core logic is independent of rendering
-- UI widgets are reusable components
-- Simulation engine manages game state
-- Modular CMake structure with per-directory libraries
+Паттерны можно брать с сайта [conwaylife.com](https://conwaylife.com/wiki/Category:Patterns).
 
-## License
+---
 
-University coursework project.
+## 📜 Лицензия
+
+```
+MIT
+```
+
+---
+
+<div align="center">
+  <sub>🎓 курсовая работа &nbsp;|&nbsp; built with ❤️ by <b>kolo</b></sub>
+</div>
