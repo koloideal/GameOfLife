@@ -5,21 +5,21 @@
 class ToggleButton : public Button
 {
 public:
-    ToggleButton(const sf::Vector2f& position, const sf::Vector2f& size, 
-                 const std::string& labelOff, const std::string& labelOn, 
+    ToggleButton(float x, float y, float width, float height,
+                 const std::string& offLabel, const std::string& onLabel,
                  const sf::Font& font);
     
     void handleEvent(const sf::Event& event) override;
     
-    void setToggleCallback(std::function<void(bool)> callback);
+    void setOnToggle(std::function<void(bool)> callback);
     void setState(bool on);
     bool getState() const;
     
 private:
     bool isOn_;
-    std::string labelOff_;
-    std::string labelOn_;
-    std::function<void(bool)> toggleCallback_;
+    std::string offLabel_;
+    std::string onLabel_;
+    std::function<void(bool)> onToggle_;
     
     void updateLabel();
 };

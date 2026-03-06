@@ -10,23 +10,23 @@
 class Button : public Widget
 {
 public:
-    Button(const sf::Vector2f& position, const sf::Vector2f& size, 
+    Button(float x, float y, float width, float height,
            const std::string& label, const sf::Font& font);
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
     
-    void setCallback(std::function<void()> callback);
-    void setLabel(const std::string& label);
+    void setOnClick(std::function<void()> callback);
     
 protected:
     sf::RectangleShape shape_;
     sf::Text text_;
-    std::function<void()> callback_;
+    sf::FloatRect bounds_;
     
-    enum class State { Normal, Hover, Pressed };
-    State state_;
+    bool hovered_;
+    bool pressed_;
     
-    bool contains(const sf::Vector2i& point) const;
+    std::function<void()> onClick_;
+    
     void updateAppearance();
 };

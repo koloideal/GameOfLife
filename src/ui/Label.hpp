@@ -8,13 +8,13 @@
 class Label : public Widget
 {
 public:
-    Label(const sf::Vector2f& position, const std::string& text, const sf::Font& font);
+    Label(float x, float y, const std::string& text,
+          unsigned int charSize, const sf::Font& font);
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
     
     void setText(const std::string& text);
-    std::string getText() const;
     
 private:
     sf::Text text_;

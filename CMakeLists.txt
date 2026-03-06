@@ -4,30 +4,50 @@ project(GameOfLife LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 include(FetchContent)
 
 FetchContent_Declare(
     SFML
     GIT_REPOSITORY https://github.com/SFML/SFML.git
-    GIT_TAG        2.6.x
-    GIT_SHALLOW    ON
-    EXCLUDE_FROM_ALL
-    SYSTEM
+    GIT_TAG        3.0.0
+    GIT_SHALLOW    TRUE
 )
+
+set(SFML_BUILD_AUDIO   OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+
 FetchContent_MakeAvailable(SFML)
 
-set(SFML_BUILD_AUDIO   OFF)
-set(SFML_BUILD_NETWORK OFF)
+set(SOURCES
+    src/main.cpp
+    src/app/Application.cpp
+    src/core/Grid.cpp
+    src/simulation/SimulationEngine.cpp
+    src/renderer/GridRenderer.cpp
+    src/renderer/HUDRenderer.cpp
+    src/ui/Button.cpp
+    src/ui/ToggleButton.cpp
+    src/ui/Slider.cpp
+    src/ui/Label.cpp
+    src/ui/ControlPanel.cpp
+    src/io/PatternSerializer.cpp
+)
 
-FetchContent_MakeAvailable(SFML)
+add_executable(GameOfLife ${SOURCES})
 
-add_subdirectory(src/core)
-add_subdirectory(src/simulation)
-add_subdirectory(src/renderer)
-add_subdirectory(src/ui)
-add_subdirectory(src/io)
-add_subdirectory(src/config)
-add_subdirectory(src/app)
+target_include_directories(GameOfLife PRIVATE src)
 
-add_executable(GameOfLife src/main.cpp)
-target_link_libraries(GameOfLife PRIVATE app_module)
+target_link_libraries(GameOfLife PRIVATE
+    SFML::Graphics
+    SFML::Window
+    SFML::System
+)
+
+if(WIN32)
+    target_link_libraries(GameOfLife PRIVATE comdlg32)
+    set_target_properties(GameOfLife PROPERTIES
+        WIN32_EXECUTABLE $<CONFIG:Release>
+    )
+endif()

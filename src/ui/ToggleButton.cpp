@@ -1,69 +1,53 @@
 #include "ToggleButton.hpp"
 
-ToggleButton::ToggleButton(const sf::Vector2f& position, const sf::Vector2f& size, 
-                           const std::string& labelOff, const std::string& labelOn, 
+ToggleButton::ToggleButton(float x, float y, float width, float height,
+                           const std::string& offLabel, const std::string& onLabel,
                            const sf::Font& font)
-    : Button(position, size, labelOff, font)
+    : Button(x, y, width, height, offLabel, font)
     , isOn_(false)
-    , labelOff_(labelOff)
-    , labelOn_(labelOn)
+    , offLabel_(offLabel)
+    , onLabel_(onLabel)
 {
 }
 
 void ToggleButton::handleEvent(const sf::Event& event)
 {
-    if (!visible_)
-        return;
-    
-    if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
+    if (const auto* moved = event.getIf<sf::Event::MouseMoved>())
     {
-        if (contains(mouseMoved->position))
-        {
-            if (state_ != State::Pressed)
-                state_ = State::Hover;
-        }
-        else
-        {
-            state_ = State::Normal;
-        }
+        hovered_ = bounds_.contains(sf::Vector2f(moved->position));
         updateAppearance();
     }
     
-    if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
+    if (const auto* pressed = event.getIf<sf::Event::MouseButtonPressed>())
     {
-        if (mousePressed->button == sf::Mouse::Button::Left && contains(mousePressed->position))
+        if (pressed->button == sf::Mouse::Button::Left &&
+            bounds_.contains(sf::Vector2f(pressed->position)))
         {
-            state_ = State::Pressed;
+            pressed_ = true;
             updateAppearance();
         }
     }
     
-    if (const auto* mouseReleased = event.getIf<sf::Event::MouseButtonReleased>())
+    if (const auto* released = event.getIf<sf::Event::MouseButtonReleased>())
     {
-        if (mouseReleased->button == sf::Mouse::Button::Left)
+        if (released->button == sf::Mouse::Button::Left)
         {
-            if (state_ == State::Pressed && contains(mouseReleased->position))
+            if (pressed_ && bounds_.contains(sf::Vector2f(released->position)))
             {
                 isOn_ = !isOn_;
                 updateLabel();
-                
-                if (toggleCallback_)
-                    toggleCallback_(isOn_);
+                if (onToggle_)
+                    onToggle_(isOn_);
             }
-            
-            if (contains(mouseReleased->position))
-                state_ = State::Hover;
-            else
-                state_ = State::Normal;
-            
+            pressed_ = false;
             updateAppearance();
         }
     }
 }
 
-void ToggleButton::setToggleCallback(std::function<void(bool)> callback)
+void ToggleButton::setOnToggle(std::function<void(bool)> callback)
 {
-    toggleCallback_ = callback;
+    onToggle_ = callback;
 }
 
 void ToggleButton::setState(bool on)
@@ -79,5 +63,10 @@ bool ToggleButton::getState() const
 
 void ToggleButton::updateLabel()
 {
-    setLabel(isOn_ ? labelOn_ : labelOff_);
+    text_.setString(isOn_ ? onLabel_ : offLabel_);
+    sf::FloatRect textBounds = text_.getLocalBounds();
+    text_.setOrigin({textBounds.size.x / 2.0f, textBounds.size.y / 2.0f});
+    sf::Vector2f shapePos = shape_.getPosition();
+    sf::Vector2f shapeSize = shape_.getSize();
+    text_.setPosition({shapePos.x + shapeSize.x / 2.0f, shapePos.y + shapeSize.y / 2.0f - 2.0f});
 }

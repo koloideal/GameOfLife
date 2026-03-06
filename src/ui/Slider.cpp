@@ -4,27 +4,30 @@
 #include <iomanip>
 #include <algorithm>
 
-Slider::Slider(const sf::Vector2f& position, float width, 
-               const std::string& label, float minValue, float maxValue, 
-               const sf::Font& font)
-    : label_(label)
-    , minValue_(minValue)
+Slider::Slider(float x, float y, float width, float height,
+               float minValue, float maxValue, float initialValue,
+               const std::string& label, const sf::Font& font)
+    : minValue_(minValue)
     , maxValue_(maxValue)
-    , currentValue_(minValue)
+    , currentValue_(initialValue)
     , isDragging_(false)
 {
-    track_.setPosition(position.x, position.y + 20.0f);
-    track_.setSize({width, 4.0f});
-    track_.setFillColor(Theme::ButtonNormal);
-    
-    handle_.setSize({12.0f, 16.0f});
-    handle_.setFillColor(Theme::ButtonHover);
-    
     labelText_.setFont(font);
     labelText_.setString(label);
     labelText_.setCharacterSize(12);
     labelText_.setFillColor(Theme::TextPrimary);
-    labelText_.setPosition(position);
+    labelText_.setPosition({x, y});
+    
+    float trackY = y + 16.0f;
+    float trackHeight = 4.0f;
+    
+    trackBounds_ = sf::FloatRect({x, trackY}, {width - 40.0f, trackHeight});
+    track_.setPosition({x, trackY});
+    track_.setSize({width - 40.0f, trackHeight});
+    track_.setFillColor(Theme::ButtonNormal);
+    
+    handle_.setSize({12.0f, height});
+    handle_.setFillColor(Theme::ButtonHover);
     
     valueText_.setFont(font);
     valueText_.setCharacterSize(12);
@@ -36,46 +39,40 @@ Slider::Slider(const sf::Vector2f& position, float width,
 
 void Slider::draw(sf::RenderWindow& window)
 {
-    if (!visible_)
-        return;
-    
     window.draw(labelText_);
-    window.draw(valueText_);
     window.draw(track_);
     window.draw(handle_);
+    window.draw(valueText_);
 }
 
 void Slider::handleEvent(const sf::Event& event)
 {
-    if (!visible_)
-        return;
-    
-    if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
+    if (const auto* pressed = event.getIf<sf::Event::MouseButtonPressed>())
     {
-        if (mousePressed->button == sf::Mouse::Button::Left)
+        if (pressed->button == sf::Mouse::Button::Left)
         {
-            if (handleContains(mousePressed->position) || 
-                track_.getGlobalBounds().contains(static_cast<sf::Vector2f>(mousePressed->position)))
+            sf::Vector2f pos(pressed->position);
+            if (handleBounds_.contains(pos) || trackBounds_.contains(pos))
             {
                 isDragging_ = true;
-                setValueFromPosition(static_cast<float>(mousePressed->position.x));
+                setValueFromPosition(pos.x);
             }
         }
     }
     
-    if (const auto* mouseReleased = event.getIf<sf::Event::MouseButtonReleased>())
+    if (const auto* released = event.getIf<sf::Event::MouseButtonReleased>())
     {
-        if (mouseReleased->button == sf::Mouse::Button::Left)
+        if (released->button == sf::Mouse::Button::Left)
         {
             isDragging_ = false;
         }
     }
     
-    if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
+    if (const auto* moved = event.getIf<sf::Event::MouseMoved>())
     {
         if (isDragging_)
         {
-            setValueFromPosition(static_cast<float>(mouseMoved->position.x));
+            setValueFromPosition(static_cast<float>(moved->position.x));
         }
     }
 }
@@ -92,18 +89,23 @@ float Slider::getValue() const
     return currentValue_;
 }
 
-void Slider::setOnChangeCallback(std::function<void(float)> callback)
+void Slider::setOnChange(std::function<void(float)> callback)
 {
-    onChangeCallback_ = callback;
+    onChange_ = callback;
 }
 
 void Slider::updateHandlePosition()
 {
     float t = (currentValue_ - minValue_) / (maxValue_ - minValue_);
-    float trackWidth = track_.getSize().x;
-    float handleX = track_.getPosition().x + t * trackWidth - handle_.getSize().x / 2.0f;
-    float handleY = track_.getPosition().y + track_.getSize().y / 2.0f - handle_.getSize().y / 2.0f;
-    handle_.setPosition(handleX, handleY);
+    sf::Vector2f trackPos = track_.getPosition();
+    sf::Vector2f trackSize = track_.getSize();
+    sf::Vector2f handleSize = handle_.getSize();
+    
+    float handleX = trackPos.x + t * trackSize.x - handleSize.x / 2.0f;
+    float handleY = trackPos.y + trackSize.y / 2.0f - handleSize.y / 2.0f;
+    
+    handle_.setPosition({handleX, handleY});
+    handleBounds_ = sf::FloatRect(handle_.getPosition(), handleSize);
 }
 
 void Slider::updateValueText()
@@ -112,22 +114,17 @@ void Slider::updateValueText()
     oss << std::fixed << std::setprecision(0) << currentValue_;
     valueText_.setString(oss.str());
     
-    sf::FloatRect bounds = valueText_.getLocalBounds();
     sf::Vector2f trackPos = track_.getPosition();
-    valueText_.setPosition(trackPos.x + track_.getSize().x + 10.0f, trackPos.y - 8.0f);
-}
-
-bool Slider::handleContains(const sf::Vector2i& point) const
-{
-    return handle_.getGlobalBounds().contains(static_cast<sf::Vector2f>(point));
+    sf::Vector2f trackSize = track_.getSize();
+    valueText_.setPosition({trackPos.x + trackSize.x + 10.0f, trackPos.y - 8.0f});
 }
 
 void Slider::setValueFromPosition(float x)
 {
-    float trackX = track_.getPosition().x;
-    float trackWidth = track_.getSize().x;
+    sf::Vector2f trackPos = track_.getPosition();
+    sf::Vector2f trackSize = track_.getSize();
     
-    float t = std::clamp((x - trackX) / trackWidth, 0.0f, 1.0f);
+    float t = std::clamp((x - trackPos.x) / trackSize.x, 0.0f, 1.0f);
     float newValue = minValue_ + t * (maxValue_ - minValue_);
     
     if (newValue != currentValue_)
@@ -136,7 +133,7 @@ void Slider::setValueFromPosition(float x)
         updateHandlePosition();
         updateValueText();
         
-        if (onChangeCallback_)
-            onChangeCallback_(currentValue_);
+        if (onChange_)
+            onChange_(currentValue_);
     }
 }

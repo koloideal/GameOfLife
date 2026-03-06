@@ -10,9 +10,9 @@
 class Slider : public Widget
 {
 public:
-    Slider(const sf::Vector2f& position, float width, 
-           const std::string& label, float minValue, float maxValue, 
-           const sf::Font& font);
+    Slider(float x, float y, float width, float height,
+           float minValue, float maxValue, float initialValue,
+           const std::string& label, const sf::Font& font);
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
@@ -20,7 +20,7 @@ public:
     void setValue(float value);
     float getValue() const;
     
-    void setOnChangeCallback(std::function<void(float)> callback);
+    void setOnChange(std::function<void(float)> callback);
     
 private:
     sf::RectangleShape track_;
@@ -28,17 +28,18 @@ private:
     sf::Text labelText_;
     sf::Text valueText_;
     
-    std::string label_;
+    sf::FloatRect trackBounds_;
+    sf::FloatRect handleBounds_;
+    
     float minValue_;
     float maxValue_;
     float currentValue_;
     
     bool isDragging_;
     
-    std::function<void(float)> onChangeCallback_;
+    std::function<void(float)> onChange_;
     
     void updateHandlePosition();
     void updateValueText();
-    bool handleContains(const sf::Vector2i& point) const;
     void setValueFromPosition(float x);
 };

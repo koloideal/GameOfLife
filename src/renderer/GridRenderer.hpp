@@ -5,8 +5,6 @@
 #include <SFML/Graphics/VertexArray.hpp>
 #include <SFML/Graphics/View.hpp>
 #include <SFML/Window/Event.hpp>
-#include <memory>
-#include <optional>
 
 class GridRenderer
 {
@@ -35,10 +33,7 @@ private:
     void updateVertices(const Grid& grid);
     void updateGridLines(const Grid& grid);
     
-    std::optional<sf::Vector2u> screenToGrid(const sf::Vector2i& screenPos, 
-                                              const sf::RenderWindow& window, 
-                                              const Grid& grid) const;
-    
-    void handleZoom(float delta);
+    void handleZoom(float delta, const sf::Vector2i& position);
     void handlePan(const sf::Vector2i& currentPos);
+    void handleCellInteraction(const sf::Vector2i& position, Grid& grid, CellState state);
 };

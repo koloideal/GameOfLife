@@ -23,23 +23,7 @@ private:
     std::unique_ptr<HUDRenderer> hudRenderer_;
     std::unique_ptr<ControlPanel> controlPanel_;
     
-    float currentDensity_;
-    
     void processEvents();
     void update();
     void render();
-    
-    void setupCallbacks();
-    void updateGridDimensionsLabel();
-    
-    void handleStartPause(bool isRunning);
-    void handleStep();
-    void handleReset();
-    void handleClear();
-    void handleRandomize();
-    void handleSave();
-    void handleLoad();
-    void handleSpeedChange(float speed);
-    void handleDensityChange(float density);
-    void handleToroidalChange(bool toroidal);
 };
