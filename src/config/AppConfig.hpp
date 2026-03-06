@@ -1,0 +1,14 @@
+#pragma once
+
+namespace AppConfig
+{
+    constexpr int   WINDOW_WIDTH      = 1280;
+    constexpr int   WINDOW_HEIGHT     = 800;
+    constexpr int   SIDEBAR_WIDTH     = 220;
+    constexpr int   DEFAULT_GRID_W    = 120;
+    constexpr int   DEFAULT_GRID_H    = 80;
+    constexpr float DEFAULT_CELL_SIZE = 8.0f;
+    constexpr float MIN_ZOOM          = 0.2f;
+    constexpr float MAX_ZOOM          = 10.0f;
+    constexpr int   DEFAULT_SPEED     = 10;
+}
