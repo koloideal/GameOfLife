@@ -18,6 +18,7 @@ private:
     bool visible_;
     sf::RectangleShape background_;
     sf::Text titleText_;
+    sf::Text subtitleText_;
     sf::Text descText_;
     sf::Text controlsText_;
 };

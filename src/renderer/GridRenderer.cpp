@@ -18,14 +18,17 @@ GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     availableW_ = gridAreaW;
     availableH_ = winH;
     
-    gridView_.setSize({gridAreaW, winH});
-    gridView_.setCenter({availableW_ / 2.f, availableH_ / 2.f});
-    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {gridAreaW / winW, 1.0f}));
-    
     float cellW = gridAreaW / static_cast<float>(AppConfig::DEFAULT_GRID_W);
-    float cellH = winH / static_cast<float>(AppConfig::DEFAULT_GRID_H);
+    float cellH = availableH_ / static_cast<float>(AppConfig::DEFAULT_GRID_H);
     cellSize_ = std::min(cellW, cellH);
     zoomLevel_ = cellSize_ / AppConfig::DEFAULT_CELL_SIZE;
+    
+    float worldW = AppConfig::DEFAULT_GRID_W * cellSize_;
+    float worldH = AppConfig::DEFAULT_GRID_H * cellSize_;
+    
+    gridView_.setSize({gridAreaW, availableH_});
+    gridView_.setCenter({worldW / 2.f, worldH / 2.f});
+    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {gridAreaW / winW, 1.0f}));
 }
 
 void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)

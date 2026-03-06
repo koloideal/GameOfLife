@@ -180,7 +180,7 @@ void ControlPanel::repositionToggle()
                                      {static_cast<float>(AppConfig::TOGGLE_BTN_WIDTH),
                                       static_cast<float>(AppConfig::TOGGLE_BTN_HEIGHT)});
     
-    sf::String arrow = collapsed_ ? sf::String(L">") : sf::String(L"<");
+    sf::String arrow = collapsed_ ? sf::String(L"<") : sf::String(L">");
     toggleLabel_.setString(arrow);
     
     auto tb = toggleLabel_.getLocalBounds();
