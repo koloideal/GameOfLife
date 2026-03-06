@@ -153,13 +153,20 @@ void Application::update()
 {
     engine_->update();
     
-    if (!panning_)
+    float availW = static_cast<float>(AppConfig::WINDOW_WIDTH) - controlPanel_->currentWidth();
+    gridRenderer_->setAvailableWidth(availW);
+    
+    if (!panning_ && !controlPanel_->isCollapsed())
     {
         auto mpos = sf::Mouse::getPosition(*window_);
         if (controlPanel_->isHoveringAnyWidget(mpos))
             setCursor(cursorHand_);
         else
             setCursor(cursorArrow_);
+    }
+    else if (!panning_ && controlPanel_->isCollapsed())
+    {
+        setCursor(cursorArrow_);
     }
 }
 

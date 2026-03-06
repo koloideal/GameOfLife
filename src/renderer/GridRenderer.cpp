@@ -12,17 +12,18 @@ GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     , currentGrid_(nullptr)
 {
     float gridAreaW = static_cast<float>(AppConfig::WINDOW_WIDTH - AppConfig::SIDEBAR_WIDTH);
-    float gridAreaH = static_cast<float>(AppConfig::WINDOW_HEIGHT);
+    float winW = static_cast<float>(AppConfig::WINDOW_WIDTH);
+    float winH = static_cast<float>(AppConfig::WINDOW_HEIGHT);
     
-    float vpFracW = gridAreaW / static_cast<float>(AppConfig::WINDOW_WIDTH);
-    float vpFracH = gridAreaH / static_cast<float>(AppConfig::WINDOW_HEIGHT);
+    availableW_ = gridAreaW;
+    availableH_ = winH;
     
-    gridView_.setSize({gridAreaW, gridAreaH});
-    gridView_.setCenter({gridAreaW / 2.f, gridAreaH / 2.f});
-    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {vpFracW, vpFracH}));
+    gridView_.setSize({gridAreaW, winH});
+    gridView_.setCenter({availableW_ / 2.f, availableH_ / 2.f});
+    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {gridAreaW / winW, 1.0f}));
     
     float cellW = gridAreaW / static_cast<float>(AppConfig::DEFAULT_GRID_W);
-    float cellH = gridAreaH / static_cast<float>(AppConfig::DEFAULT_GRID_H);
+    float cellH = winH / static_cast<float>(AppConfig::DEFAULT_GRID_H);
     cellSize_ = std::min(cellW, cellH);
     zoomLevel_ = cellSize_ / AppConfig::DEFAULT_CELL_SIZE;
 }
@@ -56,7 +57,7 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
     
     if (const auto* mouseWheel = event.getIf<sf::Event::MouseWheelScrolled>())
     {
-        if (mouseWheel->position.x < AppConfig::WINDOW_WIDTH - AppConfig::SIDEBAR_WIDTH)
+        if (mouseWheel->position.x < static_cast<int>(availableW_))
         {
             handleZoom(mouseWheel->delta, mouseWheel->position);
         }
@@ -66,6 +67,19 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
 void GridRenderer::setViewportSize(uint32_t width, uint32_t height)
 {
     gridView_.setSize({static_cast<float>(width), static_cast<float>(height)});
+}
+
+void GridRenderer::setAvailableWidth(float w)
+{
+    if (std::abs(w - availableW_) < 0.5f) return;
+    
+    availableW_ = w;
+    float winW = static_cast<float>(AppConfig::WINDOW_WIDTH);
+    
+    sf::Vector2f currentCenter = gridView_.getCenter();
+    gridView_.setSize({availableW_, availableH_});
+    gridView_.setCenter(currentCenter);
+    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {availableW_ / winW, 1.0f}));
 }
 
 void GridRenderer::beginPan(const sf::Vector2i& pos)

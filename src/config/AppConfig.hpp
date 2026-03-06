@@ -5,6 +5,8 @@ namespace AppConfig
     constexpr int   WINDOW_WIDTH      = 1280;
     constexpr int   WINDOW_HEIGHT     = 800;
     constexpr int   SIDEBAR_WIDTH     = 220;
+    constexpr int   TOGGLE_BTN_WIDTH  = 18;
+    constexpr int   TOGGLE_BTN_HEIGHT = 54;
     constexpr int   DEFAULT_GRID_W    = 120;
     constexpr int   DEFAULT_GRID_H    = 80;
     constexpr float DEFAULT_CELL_SIZE = 8.0f;

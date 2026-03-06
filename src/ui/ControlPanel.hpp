@@ -8,6 +8,7 @@
 #include "simulation/SimulationEngine.hpp"
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Font.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <memory>
 #include <vector>
 
@@ -25,6 +26,9 @@ public:
     void setStartPauseState(bool isRunning);
     bool isHoveringAnyWidget(sf::Vector2i mousePos) const;
     
+    bool isCollapsed() const;
+    float currentWidth() const;
+    
 private:
     float x_;
     float windowHeight_;
@@ -40,4 +44,11 @@ private:
     Slider* speedSlider_;
     Slider* densitySlider_;
     Label* gridDimensionsLabel_;
+    
+    bool collapsed_;
+    sf::RectangleShape toggleBtn_;
+    sf::Text toggleLabel_;
+    sf::FloatRect toggleBtnBounds_;
+    
+    void repositionToggle();
 };

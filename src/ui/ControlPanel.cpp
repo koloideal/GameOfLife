@@ -3,6 +3,7 @@
 #include "config/ThemeConfig.hpp"
 #include "io/PatternSerializer.hpp"
 #include <sstream>
+#include <cmath>
 
 ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
                            SimulationEngine& engine)
@@ -10,10 +11,23 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     , windowHeight_(windowHeight)
     , font_(font)
     , engine_(engine)
+    , collapsed_(false)
+    , toggleLabel_(font)
 {
     background_.setPosition({x_, 0.0f});
     background_.setSize({AppConfig::SIDEBAR_WIDTH, windowHeight});
     background_.setFillColor(Theme::SidebarBg);
+    
+    toggleBtn_.setSize({static_cast<float>(AppConfig::TOGGLE_BTN_WIDTH),
+                        static_cast<float>(AppConfig::TOGGLE_BTN_HEIGHT)});
+    toggleBtn_.setFillColor(Theme::ButtonNormal);
+    toggleBtn_.setOutlineThickness(1.f);
+    toggleBtn_.setOutlineColor(Theme::ButtonBorder);
+    
+    toggleLabel_.setCharacterSize(12);
+    toggleLabel_.setFillColor(Theme::TextPrimary);
+    
+    repositionToggle();
     
     const float paddingX = 14.0f;
     const float paddingTop = 18.0f;
@@ -107,20 +121,20 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     toroidalBtn->setState(true);
     toroidalButton_ = toroidalBtn.get();
     widgets_.push_back(std::move(toroidalBtn));
-    y += buttonHeight + sectionGap;
-    
-    auto gridLabel = std::make_unique<Label>(
-        x_ + paddingX, y,
-        "Grid: 0x0", 12, font_
-    );
-    gridDimensionsLabel_ = gridLabel.get();
-    widgets_.push_back(std::move(gridLabel));
     
     const float bottomMargin = 14.0f;
     const float btnH = 38.0f;
     const float gap = 10.0f;
     float loadY = windowHeight_ - bottomMargin - btnH;
     float saveY = loadY - gap - btnH;
+    float gridLabelY = saveY - gap - 20.0f;
+    
+    auto gridLabel = std::make_unique<Label>(
+        x_ + paddingX, gridLabelY,
+        "Grid: 0x0", 12, font_
+    );
+    gridDimensionsLabel_ = gridLabel.get();
+    widgets_.push_back(std::move(gridLabel));
     
     auto saveBtn = std::make_unique<Button>(
         x_ + paddingX, saveY, buttonWidth, btnH,
@@ -154,26 +168,68 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     widgets_.push_back(std::move(loadBtn));
 }
 
+void ControlPanel::repositionToggle()
+{
+    float btnX = collapsed_
+        ? static_cast<float>(AppConfig::WINDOW_WIDTH) - static_cast<float>(AppConfig::TOGGLE_BTN_WIDTH)
+        : x_ - static_cast<float>(AppConfig::TOGGLE_BTN_WIDTH);
+    float btnY = (windowHeight_ - static_cast<float>(AppConfig::TOGGLE_BTN_HEIGHT)) / 2.f;
+    
+    toggleBtn_.setPosition({btnX, btnY});
+    toggleBtnBounds_ = sf::FloatRect({btnX, btnY},
+                                     {static_cast<float>(AppConfig::TOGGLE_BTN_WIDTH),
+                                      static_cast<float>(AppConfig::TOGGLE_BTN_HEIGHT)});
+    
+    sf::String arrow = collapsed_ ? sf::String(L">") : sf::String(L"<");
+    toggleLabel_.setString(arrow);
+    
+    auto tb = toggleLabel_.getLocalBounds();
+    toggleLabel_.setPosition({
+        std::floor(btnX + (AppConfig::TOGGLE_BTN_WIDTH - tb.size.x) / 2.f - tb.position.x),
+        std::floor(btnY + (AppConfig::TOGGLE_BTN_HEIGHT - tb.size.y) / 2.f - tb.position.y)
+    });
+}
+
 void ControlPanel::draw(sf::RenderWindow& window)
 {
-    window.draw(background_);
-    
-    sf::RectangleShape accentLine({1.f, windowHeight_});
-    accentLine.setPosition({x_, 0.f});
-    accentLine.setFillColor(Theme::AccentLine);
-    window.draw(accentLine);
-    
-    for (auto& widget : widgets_)
+    if (!collapsed_)
     {
-        widget->draw(window);
+        window.draw(background_);
+        
+        sf::RectangleShape accentLine({1.f, windowHeight_});
+        accentLine.setPosition({x_, 0.f});
+        accentLine.setFillColor(Theme::AccentLine);
+        window.draw(accentLine);
+        
+        for (auto& widget : widgets_)
+        {
+            widget->draw(window);
+        }
     }
+    
+    window.draw(toggleBtn_);
+    window.draw(toggleLabel_);
 }
 
 void ControlPanel::handleEvent(const sf::Event& event)
 {
-    for (auto& widget : widgets_)
+    if (const auto* mb = event.getIf<sf::Event::MouseButtonPressed>())
     {
-        widget->handleEvent(event);
+        if (mb->button == sf::Mouse::Button::Left &&
+            toggleBtnBounds_.contains(sf::Vector2f(mb->position)))
+        {
+            collapsed_ = !collapsed_;
+            repositionToggle();
+            return;
+        }
+    }
+    
+    if (!collapsed_)
+    {
+        for (auto& widget : widgets_)
+        {
+            widget->handleEvent(event);
+        }
     }
 }
 
@@ -184,6 +240,9 @@ bool ControlPanel::containsPoint(sf::Vector2i pos) const
 
 bool ControlPanel::isHoveringAnyWidget(sf::Vector2i mousePos) const
 {
+    if (collapsed_)
+        return false;
+    
     for (const auto& widget : widgets_)
     {
         if (widget->containsPoint(mousePos))
@@ -202,4 +261,14 @@ void ControlPanel::updateGridDimensionsLabel(uint32_t width, uint32_t height)
 void ControlPanel::setStartPauseState(bool isRunning)
 {
     startPauseButton_->setState(isRunning);
+}
+
+bool ControlPanel::isCollapsed() const
+{
+    return collapsed_;
+}
+
+float ControlPanel::currentWidth() const
+{
+    return collapsed_ ? 0.f : AppConfig::SIDEBAR_WIDTH;
 }

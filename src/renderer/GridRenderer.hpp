@@ -15,6 +15,7 @@ public:
     void handleEvent(const sf::Event& event, Grid& grid, bool isPaused, sf::RenderWindow& window);
     
     void setViewportSize(uint32_t width, uint32_t height);
+    void setAvailableWidth(float w);
     
     void beginPan(const sf::Vector2i& pos);
     void continuePan(const sf::Vector2i& pos, sf::RenderWindow& window);
@@ -31,6 +32,8 @@ private:
     
     float cellSize_;
     float zoomLevel_;
+    float availableW_;
+    float availableH_;
     
     bool panning_;
     sf::Vector2i panAnchor_;
