@@ -109,8 +109,21 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     widgets_.push_back(std::move(toroidalBtn));
     y += buttonHeight + sectionGap;
     
+    auto gridLabel = std::make_unique<Label>(
+        x_ + paddingX, y,
+        "Grid: 0x0", 12, font_
+    );
+    gridDimensionsLabel_ = gridLabel.get();
+    widgets_.push_back(std::move(gridLabel));
+    
+    const float bottomMargin = 14.0f;
+    const float btnH = 38.0f;
+    const float gap = 10.0f;
+    float loadY = windowHeight_ - bottomMargin - btnH;
+    float saveY = loadY - gap - btnH;
+    
     auto saveBtn = std::make_unique<Button>(
-        x_ + paddingX, y, buttonWidth, buttonHeight,
+        x_ + paddingX, saveY, buttonWidth, btnH,
         "Save Pattern", font_
     );
     saveBtn->setOnClick([&]() {
@@ -121,10 +134,9 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         }
     });
     widgets_.push_back(std::move(saveBtn));
-    y += buttonHeight + buttonGap;
     
     auto loadBtn = std::make_unique<Button>(
-        x_ + paddingX, y, buttonWidth, buttonHeight,
+        x_ + paddingX, loadY, buttonWidth, btnH,
         "Load Pattern", font_
     );
     loadBtn->setOnClick([&, this]() {
@@ -140,14 +152,6 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         }
     });
     widgets_.push_back(std::move(loadBtn));
-    y += buttonHeight + sectionGap;
-    
-    auto gridLabel = std::make_unique<Label>(
-        x_ + paddingX, y,
-        "Grid: 0x0", 12, font_
-    );
-    gridDimensionsLabel_ = gridLabel.get();
-    widgets_.push_back(std::move(gridLabel));
 }
 
 void ControlPanel::draw(sf::RenderWindow& window)
@@ -171,6 +175,21 @@ void ControlPanel::handleEvent(const sf::Event& event)
     {
         widget->handleEvent(event);
     }
+}
+
+bool ControlPanel::containsPoint(sf::Vector2i pos) const
+{
+    return pos.x >= static_cast<int>(x_);
+}
+
+bool ControlPanel::isHoveringAnyWidget(sf::Vector2i mousePos) const
+{
+    for (const auto& widget : widgets_)
+    {
+        if (widget->containsPoint(mousePos))
+            return true;
+    }
+    return false;
 }
 
 void ControlPanel::updateGridDimensionsLabel(uint32_t width, uint32_t height)

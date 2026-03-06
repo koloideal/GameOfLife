@@ -15,6 +15,7 @@ Button::Button(float x, float y, float width, float height,
     text_.setString(label);
     text_.setCharacterSize(14);
     text_.setFillColor(Theme::TextPrimary);
+    text_.setStyle(sf::Text::Bold);
     
     sf::FloatRect textBounds = text_.getLocalBounds();
     float tx = std::floor(bounds_.position.x + (bounds_.size.x - textBounds.size.x) / 2.f - textBounds.position.x);
@@ -78,6 +79,11 @@ void Button::handleEvent(const sf::Event& event)
             updateAppearance();
         }
     }
+}
+
+bool Button::containsPoint(sf::Vector2i pos) const
+{
+    return bounds_.contains(sf::Vector2f(pos));
 }
 
 void Button::setOnClick(std::function<void()> callback)

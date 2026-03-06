@@ -19,9 +19,11 @@ public:
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
+    bool containsPoint(sf::Vector2i pos) const override;
     
     void updateGridDimensionsLabel(uint32_t width, uint32_t height);
     void setStartPauseState(bool isRunning);
+    bool isHoveringAnyWidget(sf::Vector2i mousePos) const;
     
 private:
     float x_;

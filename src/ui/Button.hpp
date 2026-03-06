@@ -14,6 +14,7 @@ public:
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
+    bool containsPoint(sf::Vector2i pos) const override;
     
     void setOnClick(std::function<void()> callback);
     

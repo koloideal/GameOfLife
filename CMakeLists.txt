@@ -32,10 +32,17 @@ set(SOURCES
     src/ui/Slider.cpp
     src/ui/Label.cpp
     src/ui/ControlPanel.cpp
+    src/ui/InfoOverlay.cpp
     src/io/PatternSerializer.cpp
 )
 
 add_executable(GameOfLife ${SOURCES})
+
+if(MSVC)
+    target_compile_options(GameOfLife PRIVATE /utf-8)
+endif()
+
+message(STATUS "Ensure assets/fonts/Roboto-Regular.ttf contains Cyrillic glyphs")
 
 target_include_directories(GameOfLife PRIVATE src)
 

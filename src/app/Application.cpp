@@ -3,12 +3,17 @@
 #include "config/ThemeConfig.hpp"
 
 Application::Application()
+    : panning_(false)
 {
     window_ = std::make_unique<sf::RenderWindow>(
         sf::VideoMode({AppConfig::WINDOW_WIDTH, AppConfig::WINDOW_HEIGHT}),
         "Game of Life"
     );
     window_->setFramerateLimit(60);
+    
+    cursorArrow_ = sf::Cursor::createFromSystem(sf::Cursor::Type::Arrow);
+    cursorHand_ = sf::Cursor::createFromSystem(sf::Cursor::Type::Hand);
+    cursorMove_ = sf::Cursor::createFromSystem(sf::Cursor::Type::SizeAll);
     
     font_ = std::make_unique<sf::Font>();
     if (!font_->openFromFile("assets/fonts/Roboto-Regular.ttf"))
@@ -33,6 +38,12 @@ Application::Application()
         static_cast<float>(AppConfig::WINDOW_HEIGHT),
         *font_,
         *engine_
+    );
+    
+    infoOverlay_ = std::make_unique<InfoOverlay>(
+        *font_,
+        AppConfig::WINDOW_WIDTH,
+        AppConfig::WINDOW_HEIGHT
     );
     
     controlPanel_->updateGridDimensionsLabel(
@@ -64,7 +75,14 @@ void Application::processEvents()
         {
             if (keyPressed->code == sf::Keyboard::Key::Escape)
             {
-                window_->close();
+                if (infoOverlay_->isVisible())
+                    infoOverlay_->toggle();
+                else
+                    window_->close();
+            }
+            else if (keyPressed->code == sf::Keyboard::Key::I)
+            {
+                infoOverlay_->toggle();
             }
             else if (keyPressed->code == sf::Keyboard::Key::Space)
             {
@@ -99,9 +117,13 @@ void Application::processEvents()
         if (const auto* mb = event->getIf<sf::Event::MouseButtonPressed>())
         {
             if (mb->button == sf::Mouse::Button::Left)
-                gridRenderer_->beginDraw(mb->position, CellState::Alive);
+                gridRenderer_->beginDraw(mb->position, CellState::Alive, *window_, engine_->getGrid());
             if (mb->button == sf::Mouse::Button::Right)
+            {
                 gridRenderer_->beginPan(mb->position);
+                panning_ = true;
+                setCursor(cursorMove_);
+            }
         }
         
         if (const auto* mb = event->getIf<sf::Event::MouseButtonReleased>())
@@ -109,7 +131,11 @@ void Application::processEvents()
             if (mb->button == sf::Mouse::Button::Left)
                 gridRenderer_->endDraw();
             if (mb->button == sf::Mouse::Button::Right)
+            {
                 gridRenderer_->endPan();
+                panning_ = false;
+                setCursor(cursorArrow_);
+            }
         }
         
         if (const auto* mm = event->getIf<sf::Event::MouseMoved>())
@@ -126,6 +152,15 @@ void Application::processEvents()
 void Application::update()
 {
     engine_->update();
+    
+    if (!panning_)
+    {
+        auto mpos = sf::Mouse::getPosition(*window_);
+        if (controlPanel_->isHoveringAnyWidget(mpos))
+            setCursor(cursorHand_);
+        else
+            setCursor(cursorArrow_);
+    }
 }
 
 void Application::render()
@@ -136,5 +171,14 @@ void Application::render()
     hudRenderer_->draw(*window_, engine_->getGeneration(), engine_->getAliveCount());
     controlPanel_->draw(*window_);
     
+    if (infoOverlay_->isVisible())
+        infoOverlay_->draw(*window_);
+    
     window_->display();
+}
+
+void Application::setCursor(const std::optional<sf::Cursor>& cursor)
+{
+    if (cursor.has_value())
+        window_->setMouseCursor(*cursor);
 }

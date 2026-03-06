@@ -6,19 +6,31 @@
 GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     : vertices_(sf::PrimitiveType::Triangles)
     , gridLines_(sf::PrimitiveType::Lines)
-    , cellSize_(AppConfig::DEFAULT_CELL_SIZE)
-    , zoomLevel_(1.0f)
     , panning_(false)
     , isDrawing_(false)
     , drawState_(CellState::Alive)
+    , currentGrid_(nullptr)
 {
-    gridView_ = sf::View(sf::FloatRect({0.0f, 0.0f}, 
-                         {static_cast<float>(viewportWidth), 
-                          static_cast<float>(viewportHeight)}));
+    float gridAreaW = static_cast<float>(AppConfig::WINDOW_WIDTH - AppConfig::SIDEBAR_WIDTH);
+    float gridAreaH = static_cast<float>(AppConfig::WINDOW_HEIGHT);
+    
+    float vpFracW = gridAreaW / static_cast<float>(AppConfig::WINDOW_WIDTH);
+    float vpFracH = gridAreaH / static_cast<float>(AppConfig::WINDOW_HEIGHT);
+    
+    gridView_.setSize({gridAreaW, gridAreaH});
+    gridView_.setCenter({gridAreaW / 2.f, gridAreaH / 2.f});
+    gridView_.setViewport(sf::FloatRect({0.f, 0.f}, {vpFracW, vpFracH}));
+    
+    float cellW = gridAreaW / static_cast<float>(AppConfig::DEFAULT_GRID_W);
+    float cellH = gridAreaH / static_cast<float>(AppConfig::DEFAULT_GRID_H);
+    cellSize_ = std::min(cellW, cellH);
+    zoomLevel_ = cellSize_ / AppConfig::DEFAULT_CELL_SIZE;
 }
 
 void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
 {
+    currentGrid_ = const_cast<Grid*>(&grid);
+    
     updateVertices(grid);
     
     if (cellSize_ * zoomLevel_ > 4.0f)
@@ -40,9 +52,14 @@ void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
 
 void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused, sf::RenderWindow& window)
 {
+    currentGrid_ = &grid;
+    
     if (const auto* mouseWheel = event.getIf<sf::Event::MouseWheelScrolled>())
     {
-        handleZoom(mouseWheel->delta, mouseWheel->position);
+        if (mouseWheel->position.x < AppConfig::WINDOW_WIDTH - AppConfig::SIDEBAR_WIDTH)
+        {
+            handleZoom(mouseWheel->delta, mouseWheel->position);
+        }
     }
 }
 
@@ -73,10 +90,12 @@ void GridRenderer::endPan()
     panning_ = false;
 }
 
-void GridRenderer::beginDraw(const sf::Vector2i& pos, CellState state)
+void GridRenderer::beginDraw(const sf::Vector2i& pos, CellState state, sf::RenderWindow& window, Grid& grid)
 {
     isDrawing_ = true;
     drawState_ = state;
+    currentGrid_ = &grid;
+    handleCellInteraction(pos, grid, state, window);
 }
 
 void GridRenderer::continueDraw(const sf::Vector2i& pos, sf::RenderWindow& window, Grid& grid)
