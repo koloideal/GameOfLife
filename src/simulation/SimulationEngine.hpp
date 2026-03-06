@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Grid.hpp"
+#include <SFML/System/Time.hpp>
 #include <SFML/System/Clock.hpp>
 #include <functional>
 #include <memory>

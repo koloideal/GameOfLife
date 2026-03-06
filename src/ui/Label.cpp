@@ -3,8 +3,8 @@
 
 Label::Label(float x, float y, const std::string& text,
              unsigned int charSize, const sf::Font& font)
+    : text_(font)
 {
-    text_.setFont(font);
     text_.setString(text);
     text_.setCharacterSize(charSize);
     text_.setFillColor(Theme::TextPrimary);

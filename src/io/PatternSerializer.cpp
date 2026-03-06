@@ -1,3 +1,5 @@
+#define NOMINMAX
+
 #include "PatternSerializer.hpp"
 #include <fstream>
 #include <sstream>

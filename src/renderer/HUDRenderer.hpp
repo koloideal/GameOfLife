@@ -16,7 +16,7 @@ public:
     
 private:
     std::unique_ptr<sf::Font> font_;
-    sf::Text text_;
+    std::unique_ptr<sf::Text> text_;
     sf::Clock fpsClock_;
     int frameCount_;
     float currentFPS_;

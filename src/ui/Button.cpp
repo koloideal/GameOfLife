@@ -3,7 +3,9 @@
 
 Button::Button(float x, float y, float width, float height,
                const std::string& label, const sf::Font& font)
-    : hovered_(false)
+    : font_(font)
+    , text_(font)
+    , hovered_(false)
     , pressed_(false)
 {
     bounds_ = sf::FloatRect({x, y}, {width, height});
@@ -12,7 +14,6 @@ Button::Button(float x, float y, float width, float height,
     shape_.setSize({width, height});
     shape_.setFillColor(Theme::ButtonNormal);
     
-    text_.setFont(font);
     text_.setString(label);
     text_.setCharacterSize(14);
     text_.setFillColor(Theme::TextPrimary);

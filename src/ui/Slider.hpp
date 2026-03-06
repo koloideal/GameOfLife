@@ -23,6 +23,7 @@ public:
     void setOnChange(std::function<void(float)> callback);
     
 private:
+    const sf::Font& font_;
     sf::RectangleShape track_;
     sf::RectangleShape handle_;
     sf::Text labelText_;

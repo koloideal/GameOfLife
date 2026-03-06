@@ -19,6 +19,7 @@ public:
     void setOnClick(std::function<void()> callback);
     
 protected:
+    const sf::Font& font_;
     sf::RectangleShape shape_;
     sf::Text text_;
     sf::FloatRect bounds_;

@@ -7,12 +7,14 @@
 Slider::Slider(float x, float y, float width, float height,
                float minValue, float maxValue, float initialValue,
                const std::string& label, const sf::Font& font)
-    : minValue_(minValue)
+    : font_(font)
+    , labelText_(font)
+    , valueText_(font)
+    , minValue_(minValue)
     , maxValue_(maxValue)
     , currentValue_(initialValue)
     , isDragging_(false)
 {
-    labelText_.setFont(font);
     labelText_.setString(label);
     labelText_.setCharacterSize(12);
     labelText_.setFillColor(Theme::TextPrimary);
@@ -29,7 +31,6 @@ Slider::Slider(float x, float y, float width, float height,
     handle_.setSize({12.0f, height});
     handle_.setFillColor(Theme::ButtonHover);
     
-    valueText_.setFont(font);
     valueText_.setCharacterSize(12);
     valueText_.setFillColor(Theme::TextPrimary);
     

@@ -8,9 +8,6 @@ HUDRenderer::HUDRenderer()
     , frameCount_(0)
     , currentFPS_(0.0f)
 {
-    text_.setCharacterSize(14);
-    text_.setFillColor(Theme::TextPrimary);
-    text_.setPosition(10.0f, 10.0f);
 }
 
 bool HUDRenderer::loadFont(const std::string& fontPath)
@@ -19,12 +16,20 @@ bool HUDRenderer::loadFont(const std::string& fontPath)
     {
         return false;
     }
-    text_.setFont(*font_);
+    
+    text_ = std::make_unique<sf::Text>(*font_);
+    text_->setCharacterSize(14);
+    text_->setFillColor(Theme::TextPrimary);
+    text_->setPosition({10.0f, 10.0f});
+    
     return true;
 }
 
 void HUDRenderer::draw(sf::RenderWindow& window, uint64_t generation, uint32_t aliveCount)
 {
+    if (!text_)
+        return;
+    
     updateFPS();
     
     std::ostringstream oss;
@@ -32,8 +37,8 @@ void HUDRenderer::draw(sf::RenderWindow& window, uint64_t generation, uint32_t a
         << "  Alive: " << aliveCount 
         << "  FPS: " << static_cast<int>(currentFPS_);
     
-    text_.setString(oss.str());
-    window.draw(text_);
+    text_->setString(oss.str());
+    window.draw(*text_);
 }
 
 void HUDRenderer::updateFPS()
