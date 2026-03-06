@@ -12,13 +12,17 @@ public:
     GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight);
     
     void draw(sf::RenderWindow& window, const Grid& grid);
-    void handleEvent(const sf::Event& event, Grid& grid, bool isPaused);
+    void handleEvent(const sf::Event& event, Grid& grid, bool isPaused, sf::RenderWindow& window);
     
     void setViewportSize(uint32_t width, uint32_t height);
     
     void beginPan(const sf::Vector2i& pos);
-    void continuePan(const sf::Vector2i& pos);
+    void continuePan(const sf::Vector2i& pos, sf::RenderWindow& window);
     void endPan();
+    
+    void beginDraw(const sf::Vector2i& pos, CellState state);
+    void continueDraw(const sf::Vector2i& pos, sf::RenderWindow& window, Grid& grid);
+    void endDraw();
     
 private:
     sf::View gridView_;
@@ -32,10 +36,11 @@ private:
     sf::Vector2i panAnchor_;
     
     bool isDrawing_;
+    CellState drawState_;
     
     void updateVertices(const Grid& grid);
     void updateGridLines(const Grid& grid);
     
     void handleZoom(float delta, const sf::Vector2i& position);
-    void handleCellInteraction(const sf::Vector2i& position, Grid& grid, CellState state);
+    void handleCellInteraction(const sf::Vector2i& position, Grid& grid, CellState state, sf::RenderWindow& window);
 };

@@ -10,6 +10,7 @@ GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     , zoomLevel_(1.0f)
     , panning_(false)
     , isDrawing_(false)
+    , drawState_(CellState::Alive)
 {
     gridView_ = sf::View(sf::FloatRect({0.0f, 0.0f}, 
                          {static_cast<float>(viewportWidth), 
@@ -25,7 +26,6 @@ void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
         updateGridLines(grid);
     }
     
-    sf::View originalView = window.getView();
     window.setView(gridView_);
     
     window.draw(vertices_);
@@ -35,49 +35,14 @@ void GridRenderer::draw(sf::RenderWindow& window, const Grid& grid)
         window.draw(gridLines_);
     }
     
-    window.setView(originalView);
+    window.setView(window.getDefaultView());
 }
 
-void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused)
+void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused, sf::RenderWindow& window)
 {
     if (const auto* mouseWheel = event.getIf<sf::Event::MouseWheelScrolled>())
     {
         handleZoom(mouseWheel->delta, mouseWheel->position);
-    }
-    
-    if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
-    {
-        if (mousePressed->button == sf::Mouse::Button::Right)
-        {
-            beginPan(mousePressed->position);
-        }
-        else if (isPaused && mousePressed->button == sf::Mouse::Button::Left)
-        {
-            isDrawing_ = true;
-            handleCellInteraction(mousePressed->position, grid, CellState::Alive);
-        }
-    }
-    
-    if (const auto* mouseReleased = event.getIf<sf::Event::MouseButtonReleased>())
-    {
-        if (mouseReleased->button == sf::Mouse::Button::Right)
-        {
-            endPan();
-        }
-        else if (mouseReleased->button == sf::Mouse::Button::Left)
-        {
-            isDrawing_ = false;
-        }
-    }
-    
-    if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
-    {
-        continuePan(mouseMoved->position);
-        
-        if (isDrawing_)
-        {
-            handleCellInteraction(mouseMoved->position, grid, CellState::Alive);
-        }
     }
 }
 
@@ -92,20 +57,39 @@ void GridRenderer::beginPan(const sf::Vector2i& pos)
     panAnchor_ = pos;
 }
 
-void GridRenderer::continuePan(const sf::Vector2i& pos)
+void GridRenderer::continuePan(const sf::Vector2i& pos, sf::RenderWindow& window)
 {
     if (!panning_)
         return;
     
-    sf::Vector2f delta(static_cast<float>(panAnchor_.x - pos.x),
-                       static_cast<float>(panAnchor_.y - pos.y));
-    gridView_.move(delta * (1.f / zoomLevel_));
+    sf::Vector2f a = window.mapPixelToCoords(panAnchor_, gridView_);
+    sf::Vector2f b = window.mapPixelToCoords(pos, gridView_);
+    gridView_.move(a - b);
     panAnchor_ = pos;
 }
 
 void GridRenderer::endPan()
 {
     panning_ = false;
+}
+
+void GridRenderer::beginDraw(const sf::Vector2i& pos, CellState state)
+{
+    isDrawing_ = true;
+    drawState_ = state;
+}
+
+void GridRenderer::continueDraw(const sf::Vector2i& pos, sf::RenderWindow& window, Grid& grid)
+{
+    if (!isDrawing_)
+        return;
+    
+    handleCellInteraction(pos, grid, drawState_, window);
+}
+
+void GridRenderer::endDraw()
+{
+    isDrawing_ = false;
 }
 
 void GridRenderer::updateVertices(const Grid& grid)
@@ -170,9 +154,9 @@ void GridRenderer::handleZoom(float delta, const sf::Vector2i& mousePos)
     gridView_.zoom(1.f / factor);
 }
 
-void GridRenderer::handleCellInteraction(const sf::Vector2i& pos, Grid& grid, CellState state)
+void GridRenderer::handleCellInteraction(const sf::Vector2i& pos, Grid& grid, CellState state, sf::RenderWindow& window)
 {
-    sf::Vector2f world = gridView_.getInverseTransform().transformPoint(sf::Vector2f(pos));
+    sf::Vector2f world = window.mapPixelToCoords(pos, gridView_);
     
     int col = static_cast<int>(world.x / cellSize_);
     int row = static_cast<int>(world.y / cellSize_);

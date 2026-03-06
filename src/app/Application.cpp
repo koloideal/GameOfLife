@@ -96,7 +96,29 @@ void Application::processEvents()
             }
         }
         
-        gridRenderer_->handleEvent(*event, engine_->getGrid(), !engine_->isRunning());
+        if (const auto* mb = event->getIf<sf::Event::MouseButtonPressed>())
+        {
+            if (mb->button == sf::Mouse::Button::Left)
+                gridRenderer_->beginDraw(mb->position, CellState::Alive);
+            if (mb->button == sf::Mouse::Button::Right)
+                gridRenderer_->beginPan(mb->position);
+        }
+        
+        if (const auto* mb = event->getIf<sf::Event::MouseButtonReleased>())
+        {
+            if (mb->button == sf::Mouse::Button::Left)
+                gridRenderer_->endDraw();
+            if (mb->button == sf::Mouse::Button::Right)
+                gridRenderer_->endPan();
+        }
+        
+        if (const auto* mm = event->getIf<sf::Event::MouseMoved>())
+        {
+            gridRenderer_->continueDraw(mm->position, *window_, engine_->getGrid());
+            gridRenderer_->continuePan(mm->position, *window_);
+        }
+        
+        gridRenderer_->handleEvent(*event, engine_->getGrid(), !engine_->isRunning(), *window_);
         controlPanel_->handleEvent(*event);
     }
 }
