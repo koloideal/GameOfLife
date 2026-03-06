@@ -9,7 +9,6 @@ GridRenderer::GridRenderer(uint32_t viewportWidth, uint32_t viewportHeight)
     , zoom_(1.0f)
     , isPanning_(false)
     , isDrawing_(false)
-    , isErasing_(false)
 {
     gridView_ = sf::View(sf::FloatRect({0.0f, 0.0f}, 
                          {static_cast<float>(viewportWidth), 
@@ -47,7 +46,7 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
     
     if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
     {
-        if (mousePressed->button == sf::Mouse::Button::Middle)
+        if (mousePressed->button == sf::Mouse::Button::Right)
         {
             isPanning_ = true;
             lastMousePos_ = mousePressed->position;
@@ -57,26 +56,17 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
             isDrawing_ = true;
             handleCellInteraction(mousePressed->position, grid, CellState::Alive);
         }
-        else if (isPaused && mousePressed->button == sf::Mouse::Button::Right)
-        {
-            isErasing_ = true;
-            handleCellInteraction(mousePressed->position, grid, CellState::Dead);
-        }
     }
     
     if (const auto* mouseReleased = event.getIf<sf::Event::MouseButtonReleased>())
     {
-        if (mouseReleased->button == sf::Mouse::Button::Middle)
+        if (mouseReleased->button == sf::Mouse::Button::Right)
         {
             isPanning_ = false;
         }
         else if (mouseReleased->button == sf::Mouse::Button::Left)
         {
             isDrawing_ = false;
-        }
-        else if (mouseReleased->button == sf::Mouse::Button::Right)
-        {
-            isErasing_ = false;
         }
     }
     
@@ -89,10 +79,6 @@ void GridRenderer::handleEvent(const sf::Event& event, Grid& grid, bool isPaused
         else if (isDrawing_)
         {
             handleCellInteraction(mouseMoved->position, grid, CellState::Alive);
-        }
-        else if (isErasing_)
-        {
-            handleCellInteraction(mouseMoved->position, grid, CellState::Dead);
         }
     }
 }

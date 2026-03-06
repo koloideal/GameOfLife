@@ -12,5 +12,6 @@ namespace Theme
     const sf::Color ButtonNormal = {50,  50,  70};
     const sf::Color ButtonHover  = {70,  70,  100};
     const sf::Color ButtonActive = {100, 100, 160};
+    const sf::Color ButtonBorder = {80,  80,  110};
     const sf::Color TextPrimary  = {220, 220, 220};
 }

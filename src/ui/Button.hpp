@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Widget.hpp"
-#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <functional>
@@ -20,7 +19,6 @@ public:
     
 protected:
     const sf::Font& font_;
-    sf::RectangleShape shape_;
     sf::Text text_;
     sf::FloatRect bounds_;
     
@@ -30,4 +28,5 @@ protected:
     std::function<void()> onClick_;
     
     void updateAppearance();
+    sf::Color getCurrentColor() const;
 };

@@ -2,6 +2,7 @@
 #include "config/ThemeConfig.hpp"
 #include <sstream>
 #include <iomanip>
+#include <cmath>
 
 HUDRenderer::HUDRenderer()
     : font_(std::make_unique<sf::Font>())
@@ -17,28 +18,46 @@ bool HUDRenderer::loadFont(const std::string& fontPath)
         return false;
     }
     
-    text_ = std::make_unique<sf::Text>(*font_);
-    text_->setCharacterSize(14);
-    text_->setFillColor(Theme::TextPrimary);
-    text_->setPosition({10.0f, 10.0f});
+    generationText_ = std::make_unique<sf::Text>(*font_);
+    generationText_->setCharacterSize(13);
+    generationText_->setFillColor(Theme::TextPrimary);
+    generationText_->setPosition({std::floor(10.f), std::floor(8.f)});
+    
+    aliveText_ = std::make_unique<sf::Text>(*font_);
+    aliveText_->setCharacterSize(13);
+    aliveText_->setFillColor(Theme::TextPrimary);
+    aliveText_->setPosition({std::floor(10.f), std::floor(26.f)});
+    
+    fpsText_ = std::make_unique<sf::Text>(*font_);
+    fpsText_->setCharacterSize(13);
+    fpsText_->setFillColor(Theme::TextPrimary);
+    fpsText_->setPosition({std::floor(10.f), std::floor(44.f)});
     
     return true;
 }
 
 void HUDRenderer::draw(sf::RenderWindow& window, uint64_t generation, uint32_t aliveCount)
 {
-    if (!text_)
+    if (!generationText_ || !aliveText_ || !fpsText_)
         return;
     
     updateFPS();
     
-    std::ostringstream oss;
-    oss << "Generation: " << generation 
-        << "  Alive: " << aliveCount 
-        << "  FPS: " << static_cast<int>(currentFPS_);
+    std::ostringstream genOss;
+    genOss << "Generation: " << generation;
+    generationText_->setString(genOss.str());
     
-    text_->setString(oss.str());
-    window.draw(*text_);
+    std::ostringstream aliveOss;
+    aliveOss << "Alive: " << aliveCount;
+    aliveText_->setString(aliveOss.str());
+    
+    std::ostringstream fpsOss;
+    fpsOss << "FPS: " << static_cast<int>(currentFPS_);
+    fpsText_->setString(fpsOss.str());
+    
+    window.draw(*generationText_);
+    window.draw(*aliveText_);
+    window.draw(*fpsText_);
 }
 
 void HUDRenderer::updateFPS()

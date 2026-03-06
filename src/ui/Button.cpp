@@ -1,5 +1,7 @@
 #include "Button.hpp"
+#include "ui/RoundedRect.hpp"
 #include "config/ThemeConfig.hpp"
+#include <cmath>
 
 Button::Button(float x, float y, float width, float height,
                const std::string& label, const sf::Font& font)
@@ -10,22 +12,38 @@ Button::Button(float x, float y, float width, float height,
 {
     bounds_ = sf::FloatRect({x, y}, {width, height});
     
-    shape_.setPosition({x, y});
-    shape_.setSize({width, height});
-    shape_.setFillColor(Theme::ButtonNormal);
-    
     text_.setString(label);
     text_.setCharacterSize(14);
     text_.setFillColor(Theme::TextPrimary);
     
     sf::FloatRect textBounds = text_.getLocalBounds();
-    text_.setOrigin({textBounds.size.x / 2.0f, textBounds.size.y / 2.0f});
-    text_.setPosition({x + width / 2.0f, y + height / 2.0f - 2.0f});
+    float tx = std::floor(bounds_.position.x + (bounds_.size.x - textBounds.size.x) / 2.f - textBounds.position.x);
+    float ty = std::floor(bounds_.position.y + (bounds_.size.y - textBounds.size.y) / 2.f - textBounds.position.y);
+    text_.setPosition({tx, ty});
 }
 
 void Button::draw(sf::RenderWindow& window)
 {
-    window.draw(shape_);
+    sf::VertexArray border = makeRoundedRect(
+        bounds_.position.x - 1.f,
+        bounds_.position.y - 1.f,
+        bounds_.size.x + 2.f,
+        bounds_.size.y + 2.f,
+        6.0f,
+        Theme::ButtonBorder
+    );
+    window.draw(border);
+    
+    sf::VertexArray background = makeRoundedRect(
+        bounds_.position.x,
+        bounds_.position.y,
+        bounds_.size.x,
+        bounds_.size.y,
+        6.0f,
+        getCurrentColor()
+    );
+    window.draw(background);
+    
     window.draw(text_);
 }
 
@@ -69,10 +87,14 @@ void Button::setOnClick(std::function<void()> callback)
 
 void Button::updateAppearance()
 {
+}
+
+sf::Color Button::getCurrentColor() const
+{
     if (pressed_)
-        shape_.setFillColor(Theme::ButtonActive);
+        return Theme::ButtonActive;
     else if (hovered_)
-        shape_.setFillColor(Theme::ButtonHover);
+        return Theme::ButtonHover;
     else
-        shape_.setFillColor(Theme::ButtonNormal);
+        return Theme::ButtonNormal;
 }

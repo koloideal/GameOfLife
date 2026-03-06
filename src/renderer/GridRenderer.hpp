@@ -28,7 +28,6 @@ private:
     sf::Vector2i lastMousePos_;
     
     bool isDrawing_;
-    bool isErasing_;
     
     void updateVertices(const Grid& grid);
     void updateGridLines(const Grid& grid);

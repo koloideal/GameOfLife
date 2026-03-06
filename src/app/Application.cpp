@@ -19,7 +19,6 @@ Application::Application()
         AppConfig::DEFAULT_GRID_W,
         AppConfig::DEFAULT_GRID_H
     );
-    engine_->getGrid().randomize(0.3f);
     engine_->setSpeed(AppConfig::DEFAULT_SPEED);
     engine_->setToroidal(true);
     

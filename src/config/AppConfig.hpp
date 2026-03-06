@@ -11,4 +11,5 @@ namespace AppConfig
     constexpr float MIN_ZOOM          = 0.2f;
     constexpr float MAX_ZOOM          = 10.0f;
     constexpr int   DEFAULT_SPEED     = 10;
+    constexpr float DEFAULT_DENSITY   = 0.15f;
 }

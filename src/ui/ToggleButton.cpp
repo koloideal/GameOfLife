@@ -1,4 +1,5 @@
 #include "ToggleButton.hpp"
+#include <cmath>
 
 ToggleButton::ToggleButton(float x, float y, float width, float height,
                            const std::string& offLabel, const std::string& onLabel,
@@ -65,8 +66,7 @@ void ToggleButton::updateLabel()
 {
     text_.setString(isOn_ ? onLabel_ : offLabel_);
     sf::FloatRect textBounds = text_.getLocalBounds();
-    text_.setOrigin({textBounds.size.x / 2.0f, textBounds.size.y / 2.0f});
-    sf::Vector2f shapePos = shape_.getPosition();
-    sf::Vector2f shapeSize = shape_.getSize();
-    text_.setPosition({shapePos.x + shapeSize.x / 2.0f, shapePos.y + shapeSize.y / 2.0f - 2.0f});
+    float tx = std::floor(bounds_.position.x + (bounds_.size.x - textBounds.size.x) / 2.f - textBounds.position.x);
+    float ty = std::floor(bounds_.position.y + (bounds_.size.y - textBounds.size.y) / 2.f - textBounds.position.y);
+    text_.setPosition({tx, ty});
 }

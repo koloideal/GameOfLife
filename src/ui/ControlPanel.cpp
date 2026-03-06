@@ -14,13 +14,17 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     background_.setSize({AppConfig::SIDEBAR_WIDTH, windowHeight});
     background_.setFillColor(Theme::SidebarBg);
     
-    float y = 20.0f;
-    const float buttonWidth = AppConfig::SIDEBAR_WIDTH - 20.0f;
-    const float buttonHeight = 36.0f;
-    const float padding = 8.0f;
+    const float paddingX = 14.0f;
+    const float paddingTop = 18.0f;
+    const float buttonHeight = 38.0f;
+    const float buttonGap = 10.0f;
+    const float sectionGap = 20.0f;
+    const float buttonWidth = AppConfig::SIDEBAR_WIDTH - paddingX * 2.0f;
+    
+    float y = paddingTop;
     
     auto startBtn = std::make_unique<ToggleButton>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Start", "Pause", font_
     );
     startBtn->setOnToggle([&](bool on) {
@@ -31,50 +35,50 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     });
     startPauseButton_ = startBtn.get();
     widgets_.push_back(std::move(startBtn));
-    y += buttonHeight + padding;
+    y += buttonHeight + buttonGap;
     
     auto stepBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Step", font_
     );
     stepBtn->setOnClick([&]() {
         engine_.step();
     });
     widgets_.push_back(std::move(stepBtn));
-    y += buttonHeight + padding;
+    y += buttonHeight + buttonGap;
     
     auto resetBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Reset", font_
     );
     resetBtn->setOnClick([&]() {
         engine_.reset();
     });
     widgets_.push_back(std::move(resetBtn));
-    y += buttonHeight + padding;
+    y += buttonHeight + buttonGap;
     
     auto clearBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Clear", font_
     );
     clearBtn->setOnClick([&]() {
         engine_.clear();
     });
     widgets_.push_back(std::move(clearBtn));
-    y += buttonHeight + padding;
+    y += buttonHeight + buttonGap;
     
     auto randomBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Randomize", font_
     );
     randomBtn->setOnClick([&, this]() {
         engine_.getGrid().randomize(densitySlider_->getValue() / 100.0f);
     });
     widgets_.push_back(std::move(randomBtn));
-    y += buttonHeight + padding + 10.0f;
+    y += buttonHeight + sectionGap;
     
     auto speedSlider = std::make_unique<Slider>(
-        x_ + 10.0f, y, buttonWidth, 24.0f,
+        x_ + paddingX, y, buttonWidth, 24.0f,
         1.0f, 60.0f, static_cast<float>(AppConfig::DEFAULT_SPEED),
         "Speed", font_
     );
@@ -83,19 +87,19 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     });
     speedSlider_ = speedSlider.get();
     widgets_.push_back(std::move(speedSlider));
-    y += 24.0f + padding + 16.0f;
+    y += 24.0f + buttonGap + 16.0f;
     
     auto densSlider = std::make_unique<Slider>(
-        x_ + 10.0f, y, buttonWidth, 24.0f,
-        1.0f, 100.0f, 30.0f,
+        x_ + paddingX, y, buttonWidth, 24.0f,
+        1.0f, 100.0f, 15.0f,
         "Density", font_
     );
     densitySlider_ = densSlider.get();
     widgets_.push_back(std::move(densSlider));
-    y += 24.0f + padding + 16.0f;
+    y += 24.0f + buttonGap + 16.0f;
     
     auto toroidalBtn = std::make_unique<ToggleButton>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Toroidal: OFF", "Toroidal: ON", font_
     );
     toroidalBtn->setOnToggle([&](bool on) {
@@ -103,10 +107,10 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     });
     toroidalBtn->setState(true);
     widgets_.push_back(std::move(toroidalBtn));
-    y += buttonHeight + padding + 10.0f;
+    y += buttonHeight + sectionGap;
     
     auto saveBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Save Pattern", font_
     );
     saveBtn->setOnClick([&]() {
@@ -117,10 +121,10 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         }
     });
     widgets_.push_back(std::move(saveBtn));
-    y += buttonHeight + padding;
+    y += buttonHeight + buttonGap;
     
     auto loadBtn = std::make_unique<Button>(
-        x_ + 10.0f, y, buttonWidth, buttonHeight,
+        x_ + paddingX, y, buttonWidth, buttonHeight,
         "Load Pattern", font_
     );
     loadBtn->setOnClick([&, this]() {
@@ -136,10 +140,10 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         }
     });
     widgets_.push_back(std::move(loadBtn));
-    y += buttonHeight + padding + 10.0f;
+    y += buttonHeight + sectionGap;
     
     auto gridLabel = std::make_unique<Label>(
-        x_ + 10.0f, y,
+        x_ + paddingX, y,
         "Grid: 0x0", 12, font_
     );
     gridDimensionsLabel_ = gridLabel.get();
