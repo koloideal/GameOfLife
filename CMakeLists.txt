@@ -6,19 +6,23 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
-include(FetchContent)
+find_package(SFML 3.0 COMPONENTS Graphics Window System QUIET)
 
-FetchContent_Declare(
-    SFML
-    GIT_REPOSITORY https://github.com/SFML/SFML.git
-    GIT_TAG        3.0.0
-    GIT_SHALLOW    TRUE
-)
-
-set(SFML_BUILD_AUDIO   OFF CACHE BOOL "" FORCE)
-set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
-
-FetchContent_MakeAvailable(SFML)
+if(NOT SFML_FOUND)
+    message(STATUS "SFML not found locally, fetching from GitHub...")
+    include(FetchContent)
+    FetchContent_Declare(
+        SFML
+        GIT_REPOSITORY https://github.com/SFML/SFML.git
+        GIT_TAG        3.0.0
+        GIT_SHALLOW    TRUE
+    )
+    set(SFML_BUILD_AUDIO   OFF CACHE BOOL "" FORCE)
+    set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(SFML)
+else()
+    message(STATUS "SFML found: ${SFML_DIR}")
+endif()
 
 set(SOURCES
     src/main.cpp
