@@ -75,16 +75,16 @@ if ($systemCmake) {
     $ver = (& $systemCmake.Source --version 2>$null | Select-Object -First 1) -replace "cmake version ", ""
     Write-Host "Found system cmake $ver at $($systemCmake.Source)"
     $cmakeExe = $systemCmake.Source
-} elseif (Test-Path (Join-Path $CMAKE "bin\cmake.exe")) {
+} elseif (Test-Path (Join-Path $CMAKE "bin\\cmake.exe")) {
     Write-Host "Found local cmake in .tools"
-    $cmakeExe = Join-Path $CMAKE "bin\cmake.exe"
+    $cmakeExe = Join-Path $CMAKE "bin\\cmake.exe"
 } else {
     $zip = Join-Path $TOOLS $CMAKE_FILE
     Get-File $CMAKE_URL $zip
     Unzip $zip $TOOLS
     $extracted = Get-ChildItem $TOOLS -Directory | Where-Object { $_.Name -like "cmake-3.28*" } | Select-Object -First 1
     Rename-Item $extracted.FullName $CMAKE
-    $cmakeExe = Join-Path $CMAKE "bin\cmake.exe"
+    $cmakeExe = Join-Path $CMAKE "bin\\cmake.exe"
 }
 
 $gppExe         = $null
@@ -99,7 +99,7 @@ $systemGpp = Find-InPath "g++.exe"
 
 if ($hasMSVC) {
     Write-Host "Found MSVC cl.exe"
-    $vsWhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    $vsWhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\\Installer\\vswhere.exe"
     $vsVer = $null
     if (Test-Path $vsWhere) {
         $vsVer = & $vsWhere -latest -property catalog_productLineVersion 2>$null
@@ -109,7 +109,7 @@ if ($hasMSVC) {
     else                       { $generator = "Visual Studio 17 2022" }
     $extraCmakeArgs = @("-A", "x64")
 } elseif ($systemGpp) {
-    $ver = (& $systemGpp.Source --version 2>$null | Select-Object -First 1) -replace ".*?(\d+\.\d+\.\d+).*", '$1'
+    $ver = (& $systemGpp.Source --version 2>$null | Select-Object -First 1) -replace ".*?(\\d+\\.\\d+\\.\\d+).*", '$1'
     Write-Host "Found system g++ $ver at $($systemGpp.Source)"
     $gppExe  = $systemGpp.Source
     $gccExe  = (Find-InPath "gcc.exe").Source
@@ -127,20 +127,20 @@ if ($hasMSVC) {
     }
 
     $extraCmakeArgs = @(
-        "-DCMAKE_CXX_COMPILER=$gppExe",
-        "-DCMAKE_MAKE_PROGRAM=$makeExe"
+        "-DCMAKE_CXX_COMPILER=$($gppExe -replace '\\', '/')",
+        "-DCMAKE_MAKE_PROGRAM=$($makeExe -replace '\\', '/')"
     )
-} elseif (Test-Path (Join-Path $MINGW "bin\g++.exe")) {
+} elseif (Test-Path (Join-Path $MINGW "bin\\g++.exe")) {
     Write-Host "Found local MinGW in .tools"
-    $gppExe  = Join-Path $MINGW "bin\g++.exe"
-    $gccExe  = Join-Path $MINGW "bin\gcc.exe"
-    $makeExe = Join-Path $MINGW "bin\mingw32-make.exe"
+    $gppExe  = Join-Path $MINGW "bin\\g++.exe"
+    $gccExe  = Join-Path $MINGW "bin\\gcc.exe"
+    $makeExe = Join-Path $MINGW "bin\\mingw32-make.exe"
     $env:PATH = (Join-Path $MINGW "bin") + ";" + $env:PATH
     $generator = "MinGW Makefiles"
     $extraCmakeArgs = @(
-        "-DCMAKE_C_COMPILER=$gccExe",
-        "-DCMAKE_CXX_COMPILER=$gppExe",
-        "-DCMAKE_MAKE_PROGRAM=$makeExe"
+        "-DCMAKE_C_COMPILER=$($gccExe -replace '\\', '/')",
+        "-DCMAKE_CXX_COMPILER=$($gppExe -replace '\\', '/')",
+        "-DCMAKE_MAKE_PROGRAM=$($makeExe -replace '\\', '/')"
     )
 } else {
     $zip = Join-Path $TOOLS $MINGW_FILE
@@ -150,15 +150,15 @@ if ($hasMSVC) {
     if ($extracted -and $extracted.FullName -ne $MINGW) {
         Rename-Item $extracted.FullName $MINGW
     }
-    $gppExe  = Join-Path $MINGW "bin\g++.exe"
-    $gccExe  = Join-Path $MINGW "bin\gcc.exe"
-    $makeExe = Join-Path $MINGW "bin\mingw32-make.exe"
+    $gppExe  = Join-Path $MINGW "bin\\g++.exe"
+    $gccExe  = Join-Path $MINGW "bin\\gcc.exe"
+    $makeExe = Join-Path $MINGW "bin\\mingw32-make.exe"
     $env:PATH = (Join-Path $MINGW "bin") + ";" + $env:PATH
     $generator = "MinGW Makefiles"
     $extraCmakeArgs = @(
-        "-DCMAKE_C_COMPILER=$gccExe",
-        "-DCMAKE_CXX_COMPILER=$gppExe",
-        "-DCMAKE_MAKE_PROGRAM=$makeExe"
+        "-DCMAKE_C_COMPILER=$($gccExe -replace '\\', '/')",
+        "-DCMAKE_CXX_COMPILER=$($gppExe -replace '\\', '/')",
+        "-DCMAKE_MAKE_PROGRAM=$($makeExe -replace '\\', '/')"
     )
 }
 
@@ -177,8 +177,8 @@ if (Test-Path $cacheFile) {
 if (!(Test-Path $cacheFile)) {
     Write-Host "Configuring with generator: $generator"
     $configArgs = @(
-        "-S", $ROOT,
-        "-B", $BUILD,
+        "-S", ($ROOT -replace '\\', '/'),
+        "-B", ($BUILD -replace '\\', '/'),
         "-G", $generator,
         "-DCMAKE_BUILD_TYPE=Release"
     ) + $extraCmakeArgs
@@ -193,12 +193,12 @@ if ($LASTEXITCODE -ne 0) { throw "CMake build failed" }
 $dllDirs = @(
     (Join-Path $BUILD "bin"),
     (Join-Path $BUILD "Release"),
-    (Join-Path $BUILD "_deps\sfml-build\lib\Release"),
-    (Join-Path $BUILD "_deps\sfml-build\lib\Debug")
+    (Join-Path $BUILD "_deps\\sfml-build\\lib\\Release"),
+    (Join-Path $BUILD "_deps\\sfml-build\\lib\\Debug")
 )
 
 if ($isMsys2) {
-    $msysBin  = Join-Path $msysRoot "$msysArch\bin"
+    $msysBin  = Join-Path $msysRoot "$msysArch\\bin"
     $sfmlDlls = Get-ChildItem $msysBin -Filter "sfml-*.dll" -ErrorAction SilentlyContinue
     foreach ($dll in $sfmlDlls) {
         Copy-Item $dll.FullName $BUILD -Force
@@ -210,13 +210,29 @@ if ($isMsys2) {
         $found = Get-ChildItem $dir -Filter "sfml-graphics*.dll" -ErrorAction SilentlyContinue
         if ($found) {
             Copy-Item (Join-Path $dir "*.dll") $BUILD -Force
-            Write-Host "Copied DLLs from $dir"
+            Write-Host "Copied SFML DLLs from $dir"
             $copied = $true
             break
         }
     }
     if (-not $copied) {
         Write-Host "Warning: SFML DLLs not found, copy them manually"
+    }
+
+    if ($gppExe) {
+        $mingwBin = Split-Path $gppExe
+        if (Test-Path $mingwBin) {
+            $mingwDlls = @("libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
+            foreach ($dll in $mingwDlls) {
+                $src = Join-Path $mingwBin $dll
+                if (Test-Path $src) {
+                    Copy-Item $src $BUILD -Force
+                    Write-Host "Copied MinGW DLL: $dll"
+                } else {
+                    Write-Host "Warning: Could not find $dll in $mingwBin"
+                }
+            }
+        }
     }
 }
 
