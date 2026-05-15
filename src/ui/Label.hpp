@@ -13,6 +13,7 @@ public:
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
+    void updateTheme() override;
     
     void setText(const std::string& text);
     

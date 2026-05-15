@@ -118,3 +118,11 @@ void Slider::updateValueText()
     sf::FloatRect valueBounds = valueText_.getLocalBounds();
     valueText_.setPosition({std::floor(x_ + width_ - valueBounds.size.x), y_});
 }
+
+void Slider::updateTheme()
+{
+    labelText_.setFillColor(Theme::TextPrimary);
+    valueText_.setFillColor(Theme::TextSecondary);
+    track_.setFillColor(Theme::SliderTrack);
+    thumb_.setFillColor(dragging_ ? Theme::ButtonActive : Theme::ButtonHover);
+}

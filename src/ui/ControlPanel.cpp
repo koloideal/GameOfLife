@@ -121,6 +121,26 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
     toroidalBtn->setState(true);
     toroidalButton_ = toroidalBtn.get();
     widgets_.push_back(std::move(toroidalBtn));
+    y += buttonHeight + buttonGap;
+    
+    auto themeBtn = std::make_unique<ToggleButton>(
+        x_ + paddingX, y, buttonWidth, buttonHeight,
+        "Theme: Dark", "Theme: Light", font_
+    );
+    themeBtn->setOnToggle([&](bool on) {
+        Theme::toggleTheme();
+        background_.setFillColor(Theme::SidebarBg);
+        toggleBtn_.setFillColor(Theme::ButtonNormal);
+        toggleBtn_.setOutlineColor(Theme::ButtonBorder);
+        toggleLabel_.setFillColor(Theme::TextPrimary);
+        
+        for (auto& widget : widgets_)
+        {
+            widget->updateTheme();
+        }
+    });
+    themeBtn->setState(false);
+    widgets_.push_back(std::move(themeBtn));
     
     const float bottomMargin = 14.0f;
     const float btnH = 38.0f;
@@ -166,6 +186,19 @@ ControlPanel::ControlPanel(float x, float windowHeight, const sf::Font& font,
         }
     });
     widgets_.push_back(std::move(loadBtn));
+}
+
+void ControlPanel::updateTheme()
+{
+    background_.setFillColor(Theme::SidebarBg);
+    toggleBtn_.setFillColor(Theme::ButtonNormal);
+    toggleBtn_.setOutlineColor(Theme::ButtonBorder);
+    toggleLabel_.setFillColor(Theme::TextPrimary);
+
+    for (auto& widget : widgets_)
+    {
+        widget->updateTheme();
+    }
 }
 
 void ControlPanel::repositionToggle()

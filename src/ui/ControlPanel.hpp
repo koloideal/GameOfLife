@@ -28,6 +28,7 @@ public:
     
     bool isCollapsed() const;
     float currentWidth() const;
+    void updateTheme();
     
 private:
     float x_;

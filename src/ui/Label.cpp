@@ -24,3 +24,8 @@ void Label::setText(const std::string& text)
 {
     text_.setString(text);
 }
+
+void Label::updateTheme()
+{
+    text_.setFillColor(Theme::TextPrimary);
+}

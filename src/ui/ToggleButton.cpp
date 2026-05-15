@@ -68,6 +68,11 @@ bool ToggleButton::getState() const
     return isOn_;
 }
 
+void ToggleButton::updateTheme()
+{
+    text_.setFillColor(Theme::TextPrimary);
+}
+
 sf::Color ToggleButton::getCurrentColor() const
 {
     if (isOn_)

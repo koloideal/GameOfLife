@@ -11,6 +11,7 @@ public:
     
     void draw(sf::RenderWindow& window) override;
     void handleEvent(const sf::Event& event) override;
+    void updateTheme() override;
     
     void setOnToggle(std::function<void(bool)> callback);
     void setState(bool on);

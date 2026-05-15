@@ -93,6 +93,12 @@ void Button::setOnClick(std::function<void()> callback)
 
 void Button::updateAppearance()
 {
+    text_.setFillColor(Theme::TextPrimary);
+}
+
+void Button::updateTheme()
+{
+    text_.setFillColor(Theme::TextPrimary);
 }
 
 sf::Color Button::getCurrentColor() const
