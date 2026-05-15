@@ -32,7 +32,7 @@ set(SOURCES
     src/io/PatternSerializer.cpp
 )
 
-add_executable(GameOfLife ${SOURCES})
+add_executable(GameOfLife WIN32 ${SOURCES})
 
 if(MSVC)
     target_compile_options(GameOfLife PRIVATE /utf-8)
