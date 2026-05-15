@@ -1,6 +1,17 @@
 #include "Application.hpp"
 #include "config/AppConfig.hpp"
 #include "config/ThemeConfig.hpp"
+#include "core/CellState.hpp"
+#include <SFML/Window/Keyboard.hpp>
+
+namespace
+{
+bool isCtrlHeld()
+{
+    return sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl)
+        || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::RControl);
+}
+}
 
 Application::Application()
     : panning_(false)
@@ -117,7 +128,10 @@ void Application::processEvents()
         if (const auto* mb = event->getIf<sf::Event::MouseButtonPressed>())
         {
             if (mb->button == sf::Mouse::Button::Left)
-                gridRenderer_->beginDraw(mb->position, CellState::Alive, *window_, engine_->getGrid());
+            {
+                const CellState state = isCtrlHeld() ? CellState::Dead : CellState::Alive;
+                gridRenderer_->beginDraw(mb->position, state, *window_, engine_->getGrid());
+            }
             if (mb->button == sf::Mouse::Button::Right)
             {
                 gridRenderer_->beginPan(mb->position);
