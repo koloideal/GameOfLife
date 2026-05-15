@@ -13,6 +13,7 @@ public:
     
     bool loadFont(const std::string& fontPath);
     void draw(sf::RenderWindow& window, uint64_t generation, uint32_t aliveCount);
+    void updateTheme();
     
 private:
     std::unique_ptr<sf::Font> font_;

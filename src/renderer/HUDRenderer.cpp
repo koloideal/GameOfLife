@@ -36,11 +36,23 @@ bool HUDRenderer::loadFont(const std::string& fontPath)
     return true;
 }
 
+void HUDRenderer::updateTheme()
+{
+    if (!generationText_ || !aliveText_ || !fpsText_)
+        return;
+
+    const sf::Color color = Theme::TextPrimary;
+    generationText_->setFillColor(color);
+    aliveText_->setFillColor(color);
+    fpsText_->setFillColor(color);
+}
+
 void HUDRenderer::draw(sf::RenderWindow& window, uint64_t generation, uint32_t aliveCount)
 {
     if (!generationText_ || !aliveText_ || !fpsText_)
         return;
-    
+
+    updateTheme();
     updateFPS();
     
     std::ostringstream genOss;
