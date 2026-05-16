@@ -11,6 +11,7 @@ $TOOLS = Join-Path $ROOT ".tools"
 $MINGW = Join-Path $TOOLS "mingw64"
 $CMAKE = Join-Path $TOOLS "cmake"
 $BUILD = Join-Path $ROOT "build"
+$dist  = "dist"
 
 function Get-File($url, $dest) {
     if (Test-Path $dest) { return }
@@ -218,22 +219,29 @@ if ($isMsys2) {
     if (-not $copied) {
         Write-Host "Warning: SFML DLLs not found, copy them manually"
     }
+}
 
-    if ($gppExe) {
-        $mingwBin = Split-Path $gppExe
-        if (Test-Path $mingwBin) {
-            $mingwDlls = @("libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
-            foreach ($dll in $mingwDlls) {
-                $src = Join-Path $mingwBin $dll
-                if (Test-Path $src) {
-                    Copy-Item $src $BUILD -Force
-                    Write-Host "Copied MinGW DLL: $dll"
-                } else {
-                    Write-Host "Warning: Could not find $dll in $mingwBin"
-                }
+New-Item -ItemType Directory -Force $dist | Out-Null
+
+Write-Host "Copy the executable"
+Copy-Item (Join-Path $BUILD "GameOfLife.exe") $dist
+
+Write-Host "Copy MSYS2 runtime DLLs"
+if ($gppExe) {
+    $mingwBin = Split-Path $gppExe
+    if (Test-Path $mingwBin) {
+        $mingwDlls = @("libstdc++-6.dll", "libgcc_s_seh-1.dll", "libwinpthread-1.dll")
+        foreach ($dll in $mingwDlls) {
+            $src = Join-Path $mingwBin $dll
+            if (Test-Path $src) {
+                Copy-Item $src $dist -Force
+                Write-Host "Copied MinGW DLL: $dll"
             }
         }
     }
 }
 
-Write-Host "Done! Run: $(Join-Path $BUILD 'GameOfLife.exe')"
+Write-Host "Copy assets"
+Copy-Item "assets" "$dist\assets" -Recurse -Force
+
+Write-Host "All successful!"
